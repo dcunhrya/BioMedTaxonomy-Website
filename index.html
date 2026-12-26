@@ -63,47 +63,32 @@
 <section id="method" class="alt">
   <div class="wrap">
     <h2>Method</h2>
-    <figure>
-      <a href="images/overview.png"><img src="images/overview.png" width="2124" height="523" alt="Pipeline: curate and verify images, cover 11 modalities, organize labels into taxonomies, then map free-text answers to error modes with BioMed-Jev."></a>
-      <figcaption>Quality-gated panels from 859 open-access PubMed Central articles and 26 public datasets are organized into coarse-to-fine taxonomies. BioMed-Jev places each free-text answer on the tree without seeing the gold label.</figcaption>
-    </figure>
-
-    <h3>One answer, four outcomes</h3>
-    <p class="lead">Pick what a model might say about this scan and watch where it lands on the tree.</p>
-    <div class="ladder card">
-      <div class="case">
-        <img src="images/liver_ct.jpg" width="320" height="320" alt="Coronal abdominal CT scan">
-        <p class="gold">True diagnosis: <strong>hepatocellular carcinoma</strong></p>
-        <p class="said">Model says</p>
-        <div class="answers" role="group" aria-label="Example model answers">
-          <button type="button" data-answer="full" aria-pressed="true">“Hepatocellular carcinoma”</button>
-          <button type="button" data-answer="coarse" aria-pressed="false">“Primary malignant liver neoplasm”</button>
-          <button type="button" data-answer="sibling" aria-pressed="false">“Cholangiocarcinoma”</button>
-          <button type="button" data-answer="wrong" aria-pressed="false">“Hemangioma”</button>
-        </div>
+    <div class="pipeline">
+      <div class="stage">
+        <h3>1. Curate &amp; verify</h3>
+        <div class="chips"><span>PubMed Central</span><span>Public datasets</span></div>
+        <svg class="funnel" viewBox="0 0 200 130" aria-hidden="true"><path d="M30 20H170L118 78V118H82V78Z"/><circle class="drop keep" cx="78" cy="8" r="6" style="animation-delay:0s"/><circle class="drop keep" cx="120" cy="8" r="6" style="animation-delay:0.7s"/><circle class="drop lose" cx="100" cy="8" r="6" style="animation-delay:1.4s"/><circle class="drop keep" cx="92" cy="8" r="6" style="animation-delay:2.1s"/><circle class="drop lose" cx="130" cy="8" r="6" style="animation-delay:2.8s"/></svg>
+        <p class="stage-foot"><b>859</b> papers · <b>26</b> datasets</p>
       </div>
-      <div class="tree">
-        <svg viewBox="0 0 580 350" role="img" aria-labelledby="tree-title">
-          <title id="tree-title">Liver CT taxonomy showing the correct path and where the chosen answer lands</title>
-          <text class="tlvl" x="4" y="45">L0</text>
-          <text class="tlvl" x="4" y="175">L1</text>
-          <text class="tlvl" x="4" y="305">L2</text>
-          <path class="te" id="e-primary" d="M265 66C265 105.0 190 105.0 190 144"/>
-          <path class="te" id="e-metastatic" d="M265 66C265 105.0 415 105.0 415 144"/>
-          <path class="te" id="e-cca" d="M190 196C190 235.0 100 235.0 100 274"/>
-          <path class="te" id="e-hcc" d="M190 196C190 235.0 265 235.0 265 274"/>
-          <path class="te" id="e-hepato" d="M190 196C190 235.0 430 235.0 430 274"/>
-          <g class="tn" id="t-cancer"><rect x="175" y="14" width="180" height="52" rx="10"/><text x="265" y="45">Liver cancer</text></g>
-          <g class="tn" id="t-benign"><rect x="410" y="14" width="160" height="52" rx="10"/><text x="490" y="37">Hemangioma</text><text x="490" y="55">(benign)</text></g>
-          <g class="tn" id="t-primary"><rect x="90" y="144" width="200" height="52" rx="10"/><text x="190" y="167">Primary malignant</text><text x="190" y="185">liver neoplasm</text></g>
-          <g class="tn" id="t-metastatic"><rect x="340" y="144" width="150" height="52" rx="10"/><text x="415" y="175">Metastatic</text></g>
-          <g class="tn" id="t-cca"><rect x="30" y="274" width="150" height="52" rx="10"/><text x="105" y="297">Cholangio-</text><text x="105" y="315">carcinoma</text></g>
-          <g class="tn" id="t-hcc"><rect x="195" y="274" width="160" height="52" rx="10"/><text x="275" y="297">Hepatocellular</text><text x="275" y="315">carcinoma</text></g>
-          <g class="tn" id="t-hepato"><rect x="370" y="274" width="150" height="52" rx="10"/><text x="445" y="305">Hepatoblastoma</text></g>
-        </svg>
-        <div class="outcome" id="outcome" aria-live="polite"><strong id="outcome-name"></strong><span id="verdict"></span></div>
-        <p class="tree-key"><span class="k-gold"></span>Correct path</p>
+      <div class="stage">
+        <h3>2. 11 modalities</h3>
+        <div class="thumbs"><img src="images/atlas/em.jpg" width="128" height="128" alt="" style="--i:0"><img src="images/atlas/fluor.jpg" width="128" height="128" alt="" style="--i:1"><img src="images/atlas/blood.jpg" width="128" height="128" alt="" style="--i:2"><img src="images/atlas/pathology.jpg" width="128" height="128" alt="" style="--i:3"><img src="images/atlas/derm_clean.jpg" width="128" height="128" alt="" style="--i:4"><img src="images/atlas/fundus.jpg" width="128" height="128" alt="" style="--i:5"><img src="images/atlas/gi_endo.jpg" width="128" height="128" alt="" style="--i:6"><img src="images/atlas/ct.jpg" width="128" height="128" alt="" style="--i:7" class="pick"><img src="images/atlas/cxr.jpg" width="128" height="128" alt="" style="--i:8"><img src="images/atlas/jaw_xr.jpg" width="128" height="128" alt="" style="--i:9"><img src="images/atlas/mri.jpg" width="128" height="128" alt="" style="--i:10"><img src="images/atlas/ultrasound.jpg" width="128" height="128" alt="" style="--i:11"></div>
+        <p class="stage-foot"><b>51</b> taxonomies · <b>2,231</b> images</p>
       </div>
+      <div class="stage">
+        <h3>3. Liver CT taxonomy</h3>
+        <svg viewBox="0 0 240 230" role="img" aria-label="Liver CT taxonomy with three levels"><path class="te" id="e-primary" d="M92 42C92 70.0 72 70.0 72 98"/><path class="te" id="e-metastatic" d="M92 42C92 70.0 190 70.0 190 98"/><path class="te" id="e-cca" d="M72 132C72 160.0 40 160.0 40 188"/><path class="te" id="e-hcc" d="M72 132C72 160.0 120 160.0 120 188"/><path class="te" id="e-hepato" d="M72 132C72 160.0 200 160.0 200 188"/><path class="te" id="e-benign" d="M138 25L158 25"/><g class="tn" id="t-cancer"><rect x="46" y="8" width="92" height="34" rx="8"/><text x="92" y="29">Liver cancer</text></g><g class="tn" id="t-benign"><rect x="159" y="8" width="80" height="34" rx="8"/><text x="199" y="23">Hemangioma</text><text x="199" y="35">(benign)</text></g><g class="tn" id="t-primary"><rect x="20" y="98" width="104" height="34" rx="8"/><text x="72" y="113">Primary</text><text x="72" y="125">malignant</text></g><g class="tn" id="t-metastatic"><rect x="148" y="98" width="84" height="34" rx="8"/><text x="190" y="119">Metastatic</text></g><g class="tn" id="t-cca"><rect x="2" y="188" width="76" height="34" rx="8"/><text x="40" y="203">Cholangio-</text><text x="40" y="215">carcinoma</text></g><g class="tn" id="t-hcc"><rect x="82" y="188" width="76" height="34" rx="8"/><text x="120" y="209">HCC</text></g><g class="tn" id="t-hepato"><rect x="162" y="188" width="76" height="34" rx="8"/><text x="200" y="203">Hepato-</text><text x="200" y="215">blastoma</text></g><circle id="dot" r="7" cx="92" cy="2"/></svg>
+        <p class="stage-foot">Dashed: correct path</p>
+      </div>
+      <div class="stage">
+        <h3>4. BioMed-Jev grades it</h3>
+        <div class="rows" role="group" aria-label="Example model answers"><button type="button" data-answer="full" aria-pressed="false"><span>“HCC”</span><em>✓ Full hit</em></button><button type="button" data-answer="coarse" aria-pressed="false"><span>“Primary malignant”</span><em>Safe coarse</em></button><button type="button" data-answer="sibling" aria-pressed="false"><span>“Cholangiocarcinoma”</span><em>✗ Wrong sibling</em></button><button type="button" data-answer="wrong" aria-pressed="false"><span>“Hemangioma”</span><em>✗ Wrong at L0</em></button></div>
+        <p class="stage-foot" id="verdict" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="pipe-bar">
+      <p>One liver CT, true diagnosis hepatocellular carcinoma (HCC). Pick an answer to send it down the tree.</p>
+      <button type="button" id="play">Pause</button>
     </div>
 
     <div class="columns">
@@ -164,7 +149,7 @@
 
     <h3>Which weights did medical training move?</h3>
     <figure class="small">
-      <a href="images/weights.png"><img src="images/weights.png" loading="lazy" width="862" height="650" alt="Mean angular weight change for each base-to-medical pair; frozen components are marked."></a>
+      <a href="images/weights.png"><img src="images/weights.png" loading="lazy" width="1731" height="1300" alt="Mean angular weight change for each base-to-medical pair; frozen components are marked."></a>
       <figcaption><strong>Figure 5.</strong> Parameter-weighted mean angle between base and medical weight matrices (red: exactly frozen). Exploratory and descriptive: dense 7–8B RL leaves the language-model weights nearly unchanged.</figcaption>
     </figure>
   </div>

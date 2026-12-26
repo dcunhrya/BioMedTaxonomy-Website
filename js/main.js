@@ -69,25 +69,90 @@ stacks.addEventListener('focusout', () => tip.hidden = true);
 addEventListener('scroll', () => tip.hidden = true, { passive: true });
 
 const ANSWERS = {
-  full: { name: 'Full hit', tone: '#2470b3', picked: ['cancer', 'primary', 'hcc'], text: 'Correct at every level.' },
-  coarse: { name: 'Safe coarse stop', tone: '#178272', picked: ['cancer', 'primary'], text: 'A true parent, without guessing a subtype. It still helps guide workup.' },
-  sibling: { name: 'Wrong sibling', tone: '#b36a14', picked: ['cancer', 'primary', 'cca'], text: 'Right family, wrong subtype, which would change treatment.' },
-  wrong: { name: 'Wrong at L0', tone: '#b8433e', picked: ['benign'], text: 'A benign call: the cancer is missed altogether.' },
+  full: { tone: '#2470b3', picked: ['cancer', 'primary', 'hcc'], text: 'Correct at every level.' },
+  coarse: { tone: '#178272', picked: ['cancer', 'primary'], text: 'Stops at a true parent. Still useful.' },
+  sibling: { tone: '#b36a14', picked: ['cancer', 'primary', 'cca'], text: 'Wrong subtype: treatment would change.' },
+  wrong: { tone: '#b8433e', picked: ['benign'], text: 'Called benign: the cancer is missed.' },
 };
 const GOLD = ['cancer', 'primary', 'hcc'];
-function showAnswer(key) {
-  const answer = ANSWERS[key];
-  document.querySelector('.ladder').style.setProperty('--tone', answer.tone);
-  document.querySelectorAll('.tn, .te').forEach(el => {
-    const id = el.id.slice(2);
-    el.classList.toggle('gold-path', GOLD.includes(id));
-    el.classList.toggle('picked', answer.picked.includes(id));
+const KEYS = Object.keys(ANSWERS);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dot = document.querySelector('#dot');
+const playButton = document.querySelector('#play');
+let current = 0, frame = 0, timer = 0, playing = !still;
+
+// Waypoints the dot follows: into the root, down each edge, or across to the benign node.
+function route(picked) {
+  if (picked[0] === 'benign') {
+    return { points: [[92, 2], [92, 25], [159, 25]], hits: [[2, 'benign']] };
+  }
+  const points = [[92, 2], [92, 25]], hits = [[1, 'cancer']];
+  picked.slice(1).forEach(id => {
+    const edge = document.querySelector('#e-' + id), length = edge.getTotalLength();
+    for (let i = 0; i <= 20; i++) {
+      const p = edge.getPointAtLength(length * i / 20);
+      points.push([p.x, p.y]);
+    }
+    hits.push([points.length - 1, id]);
   });
-  document.querySelector('#outcome-name').textContent = answer.name;
-  document.querySelector('#verdict').textContent = answer.text;
-  document.querySelectorAll('[data-answer]').forEach(b => b.setAttribute('aria-pressed', b.dataset.answer === key));
+  return { points, hits };
 }
-document.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => showAnswer(b.dataset.answer)));
+
+function showAnswer(index) {
+  current = index;
+  const key = KEYS[index], answer = ANSWERS[key];
+  cancelAnimationFrame(frame);
+  document.querySelector('.pipeline').style.setProperty('--tone', answer.tone);
+  document.querySelectorAll('.tn, .te').forEach(el => {
+    el.classList.toggle('gold-path', GOLD.includes(el.id.slice(2)));
+    el.classList.remove('picked');
+  });
+  document.querySelectorAll('[data-answer]').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.answer === key);
+    b.classList.remove('done');
+  });
+  document.querySelector('#verdict').textContent = '';
+
+  const { points, hits } = route(answer.picked);
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) {
+    lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  }
+  const total = lengths.at(-1), duration = still ? 0 : 1600, start = performance.now();
+  function step(now) {
+    const travelled = total * Math.min(1, duration ? (now - start) / duration : 1);
+    let i = 1;
+    while (i < points.length - 1 && lengths[i] < travelled) i++;
+    const t = Math.max(0, Math.min(1, (travelled - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1)));
+    dot.setAttribute('cx', points[i - 1][0] + (points[i][0] - points[i - 1][0]) * t);
+    dot.setAttribute('cy', points[i - 1][1] + (points[i][1] - points[i - 1][1]) * t);
+    hits.forEach(([at, id]) => {
+      if (travelled >= lengths[at]) {
+        document.querySelector('#t-' + id).classList.add('picked');
+        document.querySelector('#e-' + id)?.classList.add('picked');
+      }
+    });
+    if (travelled < total) {
+      frame = requestAnimationFrame(step);
+    } else {
+      document.querySelector(`[data-answer="${key}"]`).classList.add('done');
+      document.querySelector('#verdict').textContent = answer.text;
+    }
+  }
+  step(start);
+}
+
+function setPlaying(value) {
+  playing = value;
+  clearInterval(timer);
+  playButton.textContent = playing ? 'Pause' : 'Play';
+  if (playing) timer = setInterval(() => showAnswer((current + 1) % KEYS.length), 3600);
+}
+playButton.addEventListener('click', () => setPlaying(!playing));
+document.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
+  setPlaying(false);
+  showAnswer(KEYS.indexOf(button.dataset.answer));
+}));
 
 const BASE = '#1f9e89', MED = '#d48024';
 const legend = items => items.map(([label, color]) => `<li><i style="background:${color}"></i>${label}</li>`).join('');
@@ -143,6 +208,7 @@ copy.addEventListener('click', async () => {
   setTimeout(() => copy.textContent = 'Copy', 2000);
 });
 
-showAnswer('full');
+showAnswer(0);
+setPlaying(playing);
 showPair(0);
 render();
