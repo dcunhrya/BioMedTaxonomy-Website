@@ -1,6 +1,6 @@
-# BioMedTaxonomy-Bench website
+# BioMedTaxonomy website
 
-Project page for **BioMedTaxonomy-Bench: Localizing Visual Perception Errors in Vision-Language Models**.
+Project page for **BioMedTaxonomy: Localizing Visual Perception Errors in Vision-Language Models**.
 
 Static HTML, CSS, and JavaScript with no build step. Preview locally:
 

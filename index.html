@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="BioMedTaxonomy-Bench: localizing visual perception errors in vision-language models across biomedical hierarchies.">
-  <title>BioMedTaxonomy-Bench: Localizing Visual Perception Errors in Vision-Language Models</title>
+  <meta name="description" content="BioMedTaxonomy: localizing visual perception errors in vision-language models across biomedical hierarchies.">
+  <title>BioMedTaxonomy: Localizing Visual Perception Errors in Vision-Language Models</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
 
 <nav class="site-nav" aria-label="Sections">
   <div class="wrap nav-row">
-    <a class="brand" href="#top">BioMedTaxonomy-Bench</a>
+    <a class="brand" href="#top">BioMedTaxonomy</a>
     <div class="nav-links">
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
@@ -27,7 +27,7 @@
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1><span class="accent">BioMedTaxonomy-Bench</span>: Localizing Visual Perception Errors in Vision-Language Models</h1>
+    <h1><span class="accent">BioMedTaxonomy</span>: Localizing Visual Perception Errors in Vision-Language Models</h1>
     <p class="authors">
       <span>Ryan D'Cunha,</span>
       <span>Alejandro Lozano,</span>
@@ -37,11 +37,11 @@
     <div class="buttons">
       <span class="button is-disabled" aria-disabled="true">Paper (coming soon)</span>
       <a class="button" href="https://github.com/dcunhrya/biomedtaxonomy-bench">Code</a>
-      <a class="button" href="https://huggingface.co/datasets/mmbu/BioMedTaxonomy-Bench">Dataset</a>
+      <a class="button" href="https://huggingface.co/datasets/mmbu/BioMedTaxonomy">Dataset</a>
       <a class="button" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
       <a class="button" href="#bibtex">BibTeX</a>
     </div>
-    <p class="tldr"><strong>TL;DR.</strong> A single accuracy number hides <em>where</em> a model fails. We score 20 VLMs level by level on clinical taxonomies: coarse recognition improves with scale, but fine subtypes are still guessed wrong, and medical post-training does not close the gap. <a href="#probing">Linear probes</a> show the visual signal is often inside the model, but never makes it into the answer.</p>
+    <p class="tldr"><strong>TL;DR.</strong> Models often see more than they say. Linear probes recover fine-grained distinctions inside the network, yet free-form answers miss them, and medical post-training does not fix this. <a href="#probing">See the probes.</a></p>
     <dl class="stats">
       <div><dt>images</dt><dd>2,231</dd></div>
       <div><dt>scored positions</dt><dd>5,381</dd></div>
@@ -56,7 +56,7 @@
 <section id="abstract">
   <div class="wrap narrow">
     <h2>Abstract</h2>
-    <p class="justify">Image understanding requires starting from coarse features and then moving to fine-grained morphologies. However, multimodal benchmarks collapse perception into one flat score, hiding where models break down and how they fail. Biomedicine already has the structure such an evaluation needs: expert-curated diagnostic hierarchies fix the correct answer at every level of granularity. We introduce BioMedTaxonomy-Bench, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus BioMed-Jev, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
+    <p class="justify">Image understanding requires starting from coarse features and then moving to fine-grained morphologies. However, multimodal benchmarks collapse perception into one flat score, hiding where models break down and how they fail. Biomedicine already has the structure such an evaluation needs: expert-curated diagnostic hierarchies fix the correct answer at every level of granularity. We introduce BioMedTaxonomy, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus BioMed-Jev, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
   </div>
 </section>
 
@@ -249,7 +249,7 @@
       <button type="button" class="button" id="copy">Copy</button>
     </div>
 <pre id="bib">@misc{dcunha2026biomedtaxonomy,
-  title  = {BioMedTaxonomy-Bench: Localizing Visual Perception Errors
+  title  = {BioMedTaxonomy: Localizing Visual Perception Errors
             in Vision-Language Models},
   author = {D'Cunha, Ryan and Lozano, Alejandro and Yeung-Levy, Serena},
   year   = {2026},
