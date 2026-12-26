@@ -53,15 +53,43 @@ figcaption { color: var(--muted); font-size: .88rem; margin-top: .6rem; text-ali
 .answers button, .control button { font: inherit; font-size: .86rem; padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
 .answers button[aria-pressed="true"], .control button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .control span { font-size: .86rem; color: var(--muted); margin-right: .25rem; }
-.path { list-style: none; margin: 1.2rem 0; padding: 0; }
-.path li { display: grid; grid-template-columns: 2.5rem 1fr 7rem; align-items: center; gap: .5rem; margin: .5rem 0; }
-.lvl { font-weight: 700; color: var(--muted); }
-.node { border: 2px solid var(--line); border-radius: 8px; padding: .4rem .8rem; }
-.node.hit { border-color: #2d8a7b; background: #eef8f6; }
-.node.miss { border-color: #b8433e; background: #fbefee; }
-.node.near { border-color: #d48024; background: #fdf6ee; }
-.mark { font-size: .85rem; font-weight: 700; }
-.verdict { margin: 0; }
+.ladder { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; align-items: start; }
+.case img { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+.gold { font-size: .85rem; margin: .5rem 0 1rem; }
+.said { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .35rem; }
+.case .answers { flex-direction: column; align-items: stretch; }
+.case .answers button { text-align: left; border-radius: 10px; padding: .5rem .8rem; }
+.tree svg { display: block; width: 100%; height: auto; }
+.tn rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.tn text { font: 500 15px "Google Sans", system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
+.tlvl { font: 700 14px "Google Sans", system-ui, sans-serif; fill: var(--muted); }
+.te { fill: none; stroke: #cbd5e1; stroke-width: 2; transition: stroke .3s; }
+.tn.gold-path rect { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.te.gold-path { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 4; }
+.tn.picked rect { fill: var(--tone); stroke: var(--tone); stroke-dasharray: none; }
+.tn.picked text { fill: #fff; }
+.te.picked { stroke: var(--tone); stroke-width: 5; stroke-dasharray: none; }
+.outcome { border-left: 5px solid var(--tone); background: var(--alt); border-radius: 8px; padding: .7rem 1rem; margin-top: .75rem; min-height: 5.2rem; }
+.outcome strong { display: block; color: var(--tone); font-family: "Google Sans", system-ui, sans-serif; }
+.tree-key { font-size: .8rem; color: var(--muted); margin: .5rem 0 0; }
+.k-gold { display: inline-block; width: 24px; border-top: 3px dashed var(--ink); vertical-align: middle; margin-right: .4rem; }
+
+.center { text-align: center; max-width: 760px; margin-left: auto; margin-right: auto; }
+.callouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; text-align: center; }
+.callouts div { border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem; }
+.callouts strong { display: block; font: 700 1.5rem "Google Sans", system-ui, sans-serif; }
+.callouts span { color: var(--muted); font-size: .88rem; }
+.trace { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-top: 1rem; }
+#trace-chart svg { display: block; width: 100%; height: auto; }
+#trace-chart text { font: 13px "Noto Sans", system-ui, sans-serif; fill: var(--muted); }
+#trace-chart .val { fill: var(--ink); font-weight: 700; }
+.said-row { margin: .9rem 0; font-size: .85rem; }
+.said-bar, .nbar { display: flex; align-items: center; gap: .5rem; }
+.said-bar i, .nbar i { display: block; height: 14px; border-radius: 0 4px 4px 0; }
+.native { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.native .card h4 { margin-bottom: .7rem; }
+.nbar { margin: 3px 0; font-size: .8rem; }
+figure.small { max-width: 620px; margin-left: auto; margin-right: auto; }
 
 .controls { margin-bottom: 1rem; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
@@ -97,8 +125,8 @@ footer { padding: 1.5rem 0; text-align: center; color: var(--muted); font-size: 
   .nav-row { flex-direction: column; align-items: flex-start; gap: 0; padding-top: .5rem; }
   .nav-links { width: 100%; }
   html { scroll-padding-top: 96px; }
-  .columns { grid-template-columns: 1fr; }
+  .columns, .ladder, .callouts, .trace, .native { grid-template-columns: 1fr; }
+  .case img { max-width: 260px; margin: 0 auto; }
   .justify { text-align: left; }
   .stack-row { grid-template-columns: 1fr; gap: 2px; }
-  .path li { grid-template-columns: 2rem 1fr 5rem; }
 }

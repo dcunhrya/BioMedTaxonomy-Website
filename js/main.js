@@ -69,21 +69,68 @@ stacks.addEventListener('focusout', () => tip.hidden = true);
 addEventListener('scroll', () => tip.hidden = true, { passive: true });
 
 const ANSWERS = {
-  full: { states: ['hit', 'hit', 'hit'], text: 'Full hit: correct at every level.' },
-  coarse: { states: ['hit', 'hit', ''], text: 'Safe coarse stop: a true ancestor, without committing to a subtype. It still helps guide workup.' },
-  sibling: { states: ['hit', 'hit', 'near'], text: 'Wrong sibling: the right family but the wrong subtype, which would change treatment.' },
-  wrong: { states: ['miss', 'miss', 'miss'], text: 'Wrong at L0: a benign lesion, so the cancer is missed altogether.' },
+  full: { name: 'Full hit', tone: '#2470b3', picked: ['cancer', 'primary', 'hcc'], text: 'Correct at every level.' },
+  coarse: { name: 'Safe coarse stop', tone: '#178272', picked: ['cancer', 'primary'], text: 'A true parent, without guessing a subtype. It still helps guide workup.' },
+  sibling: { name: 'Wrong sibling', tone: '#b36a14', picked: ['cancer', 'primary', 'cca'], text: 'Right family, wrong subtype, which would change treatment.' },
+  wrong: { name: 'Wrong at L0', tone: '#b8433e', picked: ['benign'], text: 'A benign call: the cancer is missed altogether.' },
 };
-const MARKS = { hit: '✓ correct', near: '✗ wrong', miss: '✗ wrong', '': 'not stated' };
+const GOLD = ['cancer', 'primary', 'hcc'];
 function showAnswer(key) {
-  ANSWERS[key].states.forEach((state, i) => {
-    document.querySelector('#n' + i).className = 'node ' + state;
-    document.querySelector('#m' + i).textContent = MARKS[state];
+  const answer = ANSWERS[key];
+  document.querySelector('.ladder').style.setProperty('--tone', answer.tone);
+  document.querySelectorAll('.tn, .te').forEach(el => {
+    const id = el.id.slice(2);
+    el.classList.toggle('gold-path', GOLD.includes(id));
+    el.classList.toggle('picked', answer.picked.includes(id));
   });
-  document.querySelector('#verdict').textContent = ANSWERS[key].text;
+  document.querySelector('#outcome-name').textContent = answer.name;
+  document.querySelector('#verdict').textContent = answer.text;
   document.querySelectorAll('[data-answer]').forEach(b => b.setAttribute('aria-pressed', b.dataset.answer === key));
 }
 document.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => showAnswer(b.dataset.answer)));
+
+const BASE = '#1f9e89', MED = '#d48024';
+const legend = items => items.map(([label, color]) => `<li><i style="background:${color}"></i>${label}</li>`).join('');
+
+function showPair(index) {
+  const { base, med } = PAIRS[index];
+  const series = [[base, BASE], [med, MED]];
+  const xs = [90, 300, 510];
+  const y = v => 250 - (v - 45) / 30 * 220;
+  let out = '<svg viewBox="0 0 600 290" role="img" aria-label="Probe accuracy by stage">';
+  for (const v of [55, 65, 75]) out += `<line x1="40" x2="590" y1="${y(v)}" y2="${y(v)}" stroke="#e6ebf2"/><text x="6" y="${y(v) + 4}">${v}%</text>`;
+  out += `<line x1="40" x2="590" y1="${y(45.2)}" y2="${y(45.2)}" stroke="#8592a6" stroke-dasharray="5 4"/><text x="590" y="${y(45.2) - 6}" text-anchor="end">chance 45.2%</text>`;
+  ['Vision encoder', 'Image tokens', 'Final token'].forEach((label, i) => out += `<text x="${xs[i]}" y="278" text-anchor="middle">${label}</text>`);
+  series.forEach(([model, color], s) => {
+    const values = [model.enc, model.img, model.last];
+    out += `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${values.map((v, i) => xs[i] + ',' + y(v)).join(' ')}"/>`;
+    values.forEach((v, i) => {
+      const other = [series[1 - s][0].enc, series[1 - s][0].img, series[1 - s][0].last][i];
+      const above = v > other || (v === other && s === 1);
+      out += `<circle cx="${xs[i]}" cy="${y(v)}" r="5" fill="${color}" stroke="#fff" stroke-width="2"/>` +
+        `<text class="val" x="${xs[i]}" y="${y(v) + (above ? -11 : 21)}" text-anchor="middle">${v.toFixed(1)}</text>`;
+    });
+  });
+  document.querySelector('#trace-chart').innerHTML = out + '</svg>';
+  document.querySelector('#trace-legend').innerHTML = legend([[base.name, BASE], [med.name, MED]]);
+  document.querySelector('#said').innerHTML = series.map(([model, color]) =>
+    `<div class="said-row">${model.name}<div class="said-bar"><i style="width:${model.open}%;background:${color}"></i><strong>${model.open.toFixed(1)}%</strong></div></div>`).join('');
+  document.querySelectorAll('#pairs button').forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+}
+document.querySelector('#pairs').innerHTML = PAIRS.map((p, i) => `<button type="button" data-pair="${i}">${p.med.name}</button>`).join('');
+document.querySelectorAll('#pairs button').forEach(b => b.addEventListener('click', () => showPair(Number(b.dataset.pair))));
+
+const STEPS = [
+  ['free', 'Free generation', '#8a7fc4'],
+  ['shuffled', 'Constrained, shuffled image', '#aab4c3'],
+  ['native', 'Constrained, real image', '#2470b3'],
+  ['probe', '4-shot probe', '#1f9e89'],
+];
+document.querySelector('#native-legend').innerHTML = legend(STEPS.map(([, label, color]) => [label, color]));
+document.querySelector('#native').innerHTML = NATIVE.map(m => `<div class="card"><h4>${m.name}</h4>` +
+  STEPS.map(([key, label, color]) =>
+    `<div class="nbar" title="${label}"><i style="width:${m[key]}%;background:${color}" role="img" aria-label="${label}"></i>${m[key].toFixed(1)}%</div>`).join('') +
+  '</div>').join('');
 
 const copy = document.querySelector('#copy');
 copy.addEventListener('click', async () => {
@@ -97,4 +144,5 @@ copy.addEventListener('click', async () => {
 });
 
 showAnswer('full');
+showPair(0);
 render();

@@ -17,6 +17,7 @@
     <div class="nav-links">
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
+      <a href="#probing">Probing</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#findings">Findings</a>
       <a href="#bibtex">BibTeX</a>
@@ -40,7 +41,7 @@
       <a class="button" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
       <a class="button" href="#bibtex">BibTeX</a>
     </div>
-    <p class="tldr"><strong>TL;DR.</strong> A single accuracy number hides <em>where</em> a model fails. We score 20 VLMs level by level on clinical taxonomies: coarse recognition improves with scale, but fine subtypes are still guessed wrong, and medical post-training does not close the gap.</p>
+    <p class="tldr"><strong>TL;DR.</strong> A single accuracy number hides <em>where</em> a model fails. We score 20 VLMs level by level on clinical taxonomies: coarse recognition improves with scale, but fine subtypes are still guessed wrong, and medical post-training does not close the gap. <a href="#probing">Linear probes</a> show the visual signal is often inside the model, but never makes it into the answer.</p>
     <dl class="stats">
       <div><dt>images</dt><dd>2,231</dd></div>
       <div><dt>scored positions</dt><dd>5,381</dd></div>
@@ -68,20 +69,41 @@
     </figure>
 
     <h3>One answer, four outcomes</h3>
-    <p class="lead">A liver CT whose true diagnosis is hepatocellular carcinoma. Pick a model answer to see how it is scored.</p>
+    <p class="lead">Pick what a model might say about this scan and watch where it lands on the tree.</p>
     <div class="ladder card">
-      <div class="answers" role="group" aria-label="Example model answers">
-        <button type="button" data-answer="full" aria-pressed="true">“Hepatocellular carcinoma”</button>
-        <button type="button" data-answer="coarse" aria-pressed="false">“Primary malignant liver neoplasm”</button>
-        <button type="button" data-answer="sibling" aria-pressed="false">“Cholangiocarcinoma”</button>
-        <button type="button" data-answer="wrong" aria-pressed="false">“Hemangioma”</button>
+      <div class="case">
+        <img src="images/liver_ct.jpg" width="320" height="320" alt="Coronal abdominal CT scan">
+        <p class="gold">True diagnosis: <strong>hepatocellular carcinoma</strong></p>
+        <p class="said">Model says</p>
+        <div class="answers" role="group" aria-label="Example model answers">
+          <button type="button" data-answer="full" aria-pressed="true">“Hepatocellular carcinoma”</button>
+          <button type="button" data-answer="coarse" aria-pressed="false">“Primary malignant liver neoplasm”</button>
+          <button type="button" data-answer="sibling" aria-pressed="false">“Cholangiocarcinoma”</button>
+          <button type="button" data-answer="wrong" aria-pressed="false">“Hemangioma”</button>
+        </div>
       </div>
-      <ol class="path">
-        <li><span class="lvl">L0</span><span class="node" id="n0">Liver cancer</span><span class="mark" id="m0"></span></li>
-        <li><span class="lvl">L1</span><span class="node" id="n1">Primary malignant liver neoplasm</span><span class="mark" id="m1"></span></li>
-        <li><span class="lvl">L2</span><span class="node" id="n2">Hepatocellular carcinoma</span><span class="mark" id="m2"></span></li>
-      </ol>
-      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="tree">
+        <svg viewBox="0 0 580 350" role="img" aria-labelledby="tree-title">
+          <title id="tree-title">Liver CT taxonomy showing the correct path and where the chosen answer lands</title>
+          <text class="tlvl" x="4" y="45">L0</text>
+          <text class="tlvl" x="4" y="175">L1</text>
+          <text class="tlvl" x="4" y="305">L2</text>
+          <path class="te" id="e-primary" d="M265 66C265 105.0 190 105.0 190 144"/>
+          <path class="te" id="e-metastatic" d="M265 66C265 105.0 415 105.0 415 144"/>
+          <path class="te" id="e-cca" d="M190 196C190 235.0 100 235.0 100 274"/>
+          <path class="te" id="e-hcc" d="M190 196C190 235.0 265 235.0 265 274"/>
+          <path class="te" id="e-hepato" d="M190 196C190 235.0 430 235.0 430 274"/>
+          <g class="tn" id="t-cancer"><rect x="175" y="14" width="180" height="52" rx="10"/><text x="265" y="45">Liver cancer</text></g>
+          <g class="tn" id="t-benign"><rect x="410" y="14" width="160" height="52" rx="10"/><text x="490" y="37">Hemangioma</text><text x="490" y="55">(benign)</text></g>
+          <g class="tn" id="t-primary"><rect x="90" y="144" width="200" height="52" rx="10"/><text x="190" y="167">Primary malignant</text><text x="190" y="185">liver neoplasm</text></g>
+          <g class="tn" id="t-metastatic"><rect x="340" y="144" width="150" height="52" rx="10"/><text x="415" y="175">Metastatic</text></g>
+          <g class="tn" id="t-cca"><rect x="30" y="274" width="150" height="52" rx="10"/><text x="105" y="297">Cholangio-</text><text x="105" y="315">carcinoma</text></g>
+          <g class="tn" id="t-hcc"><rect x="195" y="274" width="160" height="52" rx="10"/><text x="275" y="297">Hepatocellular</text><text x="275" y="315">carcinoma</text></g>
+          <g class="tn" id="t-hepato"><rect x="370" y="274" width="150" height="52" rx="10"/><text x="445" y="305">Hepatoblastoma</text></g>
+        </svg>
+        <div class="outcome" id="outcome" aria-live="polite"><strong id="outcome-name"></strong><span id="verdict"></span></div>
+        <p class="tree-key"><span class="k-gold"></span>Correct path</p>
+      </div>
     </div>
 
     <div class="columns">
@@ -101,7 +123,54 @@
   </div>
 </section>
 
-<section id="leaderboard">
+<section id="probing">
+  <div class="wrap">
+    <h2>Pinpointing where perception breaks</h2>
+    <p class="lead center">A wrong answer could mean the model never saw the difference, or saw it and failed to say it. Linear probes read each stage of the network to tell the two apart.</p>
+
+    <div class="callouts">
+      <div><strong>+13.8 to +22.6 pp</strong><span>probe accuracy over chance at the vision encoder</span></div>
+      <div><strong>+12.0 to +22.6 pp</strong><span>still there at the final token before the model answers</span></div>
+      <div><strong>6.2 to 21.4%</strong><span>accuracy of the free-form answer on the same 704 items</span></div>
+    </div>
+
+    <h3>Trace a model through the network</h3>
+    <div class="control" role="group" aria-label="Base and medical model pair" id="pairs"></div>
+    <div class="trace">
+      <div class="card">
+        <h4>What is linearly decodable inside</h4>
+        <ul class="legend" id="trace-legend"></ul>
+        <div id="trace-chart"></div>
+      </div>
+      <div class="card">
+        <h4>What the model actually says</h4>
+        <p class="note">Zero-shot open answers, L2</p>
+        <div id="said"></div>
+      </div>
+    </div>
+    <p class="note">4-shot probes on 33 fine-grained sibling groups (704 items, chance 45.2%, 10 seeds; 95% intervals about ±5–7 pp, so small gaps are within noise). Probes are supervised and open answers are zero-shot, so read them side by side rather than subtracting one from the other.</p>
+
+    <h3>Can the model’s own output layer read it out?</h3>
+    <p class="lead">Scoring the exact sibling names with the unmodified language-model head, without any probe training. A large gap over shuffled images means real visual skill that free generation loses.</p>
+    <ul class="legend" id="native-legend"></ul>
+    <div id="native" class="native"></div>
+    <p class="note">On the 26B models, constrained decoding beats shuffled images by about 20 pp. On the 8B models it barely does (+5.8 and +0.5 pp), so their gains come mostly from the restricted answer set and probe re-weighting.</p>
+
+    <h3>How the probes work, on three representative pairs</h3>
+    <figure>
+      <a href="images/probing.png"><img src="images/probing.png" loading="lazy" width="2041" height="672" alt="Diagram of the probe sites, and probe lift for three base-to-medical pairs."></a>
+      <figcaption><strong>Figure 4.</strong> Four-shot linear probing at the encoder, image tokens, and final token, next to zero-shot MCQ vision gain. <strong>(a)</strong> Where each probe reads from. <strong>(b)</strong> Three representative base-to-medical pairs.</figcaption>
+    </figure>
+
+    <h3>Which weights did medical training move?</h3>
+    <figure class="small">
+      <a href="images/weights.png"><img src="images/weights.png" loading="lazy" width="862" height="650" alt="Mean angular weight change for each base-to-medical pair; frozen components are marked."></a>
+      <figcaption><strong>Figure 5.</strong> Parameter-weighted mean angle between base and medical weight matrices (red: exactly frozen). Exploratory and descriptive: dense 7–8B RL leaves the language-model weights nearly unchanged.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="leaderboard" class="alt">
   <div class="wrap">
     <h2>Leaderboard</h2>
     <p class="lead">Open-ended answers on 2,231 ladders, unless marked MCQ. All values are percentages.</p>
@@ -140,7 +209,7 @@
   </div>
 </section>
 
-<section id="findings" class="alt">
+<section id="findings">
   <div class="wrap">
     <h2>Findings</h2>
 
@@ -158,13 +227,6 @@
       <figcaption><strong>(a)</strong> Seven of eight medical models fall below the open-vs-closed trend of non-medical models. <strong>(b)</strong> Base-to-medical changes on L2.</figcaption>
     </figure>
 
-    <h3>3. The features are there, but open generation does not surface them</h3>
-    <p>Linear probes recover fine sibling distinctions at both the vision encoder and the final input token. On 26B models, zero-shot constrained decoding beats shuffled-image controls by about 20 pp, showing real visual skill that free-form generation loses.</p>
-    <figure>
-      <a href="images/probing.png"><img src="images/probing.png" loading="lazy" width="2041" height="672" alt="Linear probing accuracy at successive model stages compared with multiple-choice vision gain."></a>
-      <figcaption>Four-shot linear probing at the encoder, image tokens, and final token, next to zero-shot MCQ vision gain.</figcaption>
-    </figure>
-
     <h3>Example failures</h3>
     <figure>
       <a href="images/qualitative_cases.png"><img src="images/qualitative_cases.png" loading="lazy" width="2200" height="1662" alt="Four cases: a shared wrong-sibling trap on brain MRI, a cancer called benign on endoscopy, over-specific guessing on ultrasound, and a dermoscopy case right on MCQ but wrong on open VQA."></a>
@@ -173,14 +235,14 @@
   </div>
 </section>
 
-<section id="scope">
+<section id="scope" class="alt">
   <div class="wrap narrow">
     <h2>Scope and limitations</h2>
     <p class="justify">Each ladder tests one static 2D image without clinical history, labs, or 3D or whole-slide context, along one mutually exclusive tree. Labels are verified against original annotations and case reports, not re-read by multiple clinicians. Results measure visual perception, not clinical readiness. Closing the gap likely needs visual training aligned with open-ended readout and calibrated abstention, rather than larger multiple-choice datasets.</p>
   </div>
 </section>
 
-<section id="bibtex" class="alt">
+<section id="bibtex">
   <div class="wrap narrow">
     <div class="bib-head">
       <h2>BibTeX</h2>
@@ -202,6 +264,7 @@
 </footer>
 
 <script src="js/data.js"></script>
+<script src="js/probe.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
