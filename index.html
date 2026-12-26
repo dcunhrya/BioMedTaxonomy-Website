@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BioMedTaxonomy-Bench: localizing visual perception errors in vision-language models across biomedical hierarchies.">
+  <title>BioMedTaxonomy-Bench: Localizing Visual Perception Errors in Vision-Language Models</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Sections">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top">BioMedTaxonomy-Bench</a>
+    <div class="nav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#findings">Findings</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1><span class="accent">BioMedTaxonomy-Bench</span>: Localizing Visual Perception Errors in Vision-Language Models</h1>
+    <p class="authors">
+      <span>Ryan D'Cunha,</span>
+      <span>Alejandro Lozano,</span>
+      <span>Serena Yeung-Levy</span>
+    </p>
+    <p class="affil">Stanford University</p>
+    <div class="buttons">
+      <span class="button is-disabled" aria-disabled="true">Paper (coming soon)</span>
+      <span class="button is-disabled" aria-disabled="true">Code (coming soon)</span>
+      <span class="button is-disabled" aria-disabled="true">Dataset (coming soon)</span>
+      <a class="button" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
+      <a class="button" href="#bibtex">BibTeX</a>
+    </div>
+    <p class="tldr"><strong>TL;DR.</strong> A single accuracy number hides <em>where</em> a model fails. We score 20 VLMs level by level on clinical taxonomies: coarse recognition improves with scale, but fine subtypes are still guessed wrong, and medical post-training does not close the gap.</p>
+    <dl class="stats">
+      <div><dt>images</dt><dd>2,231</dd></div>
+      <div><dt>scored positions</dt><dd>5,381</dd></div>
+      <div><dt>clinical taxonomies</dt><dd>51</dd></div>
+      <div><dt>imaging modalities</dt><dd>11</dd></div>
+      <div><dt>models evaluated</dt><dd>20</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+<section id="abstract">
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <p class="justify">Image understanding requires starting from coarse features and then moving to fine-grained morphologies. However, multimodal benchmarks collapse perception into one flat score, hiding where models break down and how they fail. Biomedicine already has the structure such an evaluation needs: expert-curated diagnostic hierarchies fix the correct answer at every level of granularity. We introduce BioMedTaxonomy-Bench, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus BioMed-Jev, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
+  </div>
+</section>
+
+<section id="method" class="alt">
+  <div class="wrap">
+    <h2>Method</h2>
+    <figure>
+      <a href="images/overview.png"><img src="images/overview.png" width="2124" height="523" alt="Pipeline: curate and verify images, cover 11 modalities, organize labels into taxonomies, then map free-text answers to error modes with BioMed-Jev."></a>
+      <figcaption>Quality-gated panels from 859 open-access PubMed Central articles and 26 public datasets are organized into coarse-to-fine taxonomies. BioMed-Jev places each free-text answer on the tree without seeing the gold label.</figcaption>
+    </figure>
+
+    <h3>One answer, four outcomes</h3>
+    <p class="lead">A liver CT whose true diagnosis is hepatocellular carcinoma. Pick a model answer to see how it is scored.</p>
+    <div class="ladder card">
+      <div class="answers" role="group" aria-label="Example model answers">
+        <button type="button" data-answer="full" aria-pressed="true">“Hepatocellular carcinoma”</button>
+        <button type="button" data-answer="coarse" aria-pressed="false">“Primary malignant liver neoplasm”</button>
+        <button type="button" data-answer="sibling" aria-pressed="false">“Cholangiocarcinoma”</button>
+        <button type="button" data-answer="wrong" aria-pressed="false">“Hemangioma”</button>
+      </div>
+      <ol class="path">
+        <li><span class="lvl">L0</span><span class="node" id="n0">Liver cancer</span><span class="mark" id="m0"></span></li>
+        <li><span class="lvl">L1</span><span class="node" id="n1">Primary malignant liver neoplasm</span><span class="mark" id="m1"></span></li>
+        <li><span class="lvl">L2</span><span class="node" id="n2">Hepatocellular carcinoma</span><span class="mark" id="m2"></span></li>
+      </ol>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+    </div>
+
+    <div class="columns">
+      <div class="card">
+        <h4>Open VQA (primary)</h4>
+        <p>One natural question per image with no candidate list and no parent hint. The answer is grounded to a single taxonomy node and scored by tree lookup.</p>
+      </div>
+      <div class="card">
+        <h4>Sibling-only MCQ (upper bound)</h4>
+        <p>Coarse-to-fine questions built from the same tree. Options are only mutually exclusive siblings, so models cannot eliminate choices across categories.</p>
+      </div>
+      <div class="card">
+        <h4>BioMed-Jev</h4>
+        <p>A 4B local judge with Cohen’s κ = 0.894 against frontier consensus on unseen taxonomies, roughly 300× cheaper than a single Sonnet 5.5 call.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="leaderboard">
+  <div class="wrap">
+    <h2>Leaderboard</h2>
+    <p class="lead">Open-ended answers on 2,231 ladders, unless marked MCQ. All values are percentages.</p>
+    <div class="controls">
+      <div class="control" role="group" aria-label="Model group">
+        <span>Models</span>
+        <button type="button" data-tier="all" aria-pressed="true">All</button>
+        <button type="button" data-tier="frontier" aria-pressed="false">Frontier API</button>
+        <button type="button" data-tier="general" aria-pressed="false">General open-weight</button>
+        <button type="button" data-tier="medical" aria-pressed="false">Medical open-weight</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="board">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col" data-key="l0"><button type="button">L0 coarse</button></th>
+            <th scope="col" data-key="l1"><button type="button">L1</button></th>
+            <th scope="col" data-key="l2"><button type="button">L2 fine</button></th>
+            <th scope="col" data-key="full" aria-sort="descending"><button type="button">Full ladder</button></th>
+            <th scope="col" data-key="mcq"><button type="button">Full ladder (MCQ)</button></th>
+            <th scope="col" data-key="falseBenign" data-low="true"><button type="button">Cancer called benign ↓</button></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Click a column to sort. L2 is measured on the 978 three-level items. “Cancer called benign” uses 314 confirmed malignant cases; lower is better.</p>
+
+    <h3>Where each ladder ends up</h3>
+    <p class="lead">Share of ladders by outcome. Safe coarse stops are rare; wrong guesses are not.</p>
+    <ul class="legend" id="legend"></ul>
+    <div id="stacks"></div>
+    <div id="tip" class="tip" hidden></div>
+  </div>
+</section>
+
+<section id="findings" class="alt">
+  <div class="wrap">
+    <h2>Findings</h2>
+
+    <h3>1. Scaling solves coarse routing, not fine discrimination</h3>
+    <p>The strongest model, Claude Opus 5.6, falls from 72.6% at L0 to 47.9% at L2. Open-weight models fall from 34.1–53.7% to 7.5–20.3%. When visual evidence runs out, models rarely stop at a correct parent class: 80–98% of misses after L0 are wrong-sibling guesses.</p>
+    <figure>
+      <a href="images/breakdown.png"><img src="images/breakdown.png" loading="lazy" width="1534" height="816" alt="Charts of where fine-grained confusions concentrate and how oncology errors split between false-benign and false-malignant."></a>
+      <figcaption>Where errors concentrate, and the clinical asymmetry of oncology mistakes.</figcaption>
+    </figure>
+
+    <h3>2. Medical post-training shifts accuracy toward multiple choice</h3>
+    <p>Across eight exact base-to-medical pairs, only Lingshu-32B significantly improves fine open accuracy and three significantly regress. All eight move relative accuracy toward guided MCQ (pooled +3.06 pp, 95% CI +2.18 to +3.91).</p>
+    <figure>
+      <a href="images/patterns.png"><img src="images/patterns.png" loading="lazy" width="1606" height="759" alt="Open versus closed accuracy across models, and fine-grained accuracy changes from base to medical models."></a>
+      <figcaption><strong>(a)</strong> Seven of eight medical models fall below the open-vs-closed trend of non-medical models. <strong>(b)</strong> Base-to-medical changes on L2.</figcaption>
+    </figure>
+
+    <h3>3. The features are there, but open generation does not surface them</h3>
+    <p>Linear probes recover fine sibling distinctions at both the vision encoder and the final input token. On 26B models, zero-shot constrained decoding beats shuffled-image controls by about 20 pp, showing real visual skill that free-form generation loses.</p>
+    <figure>
+      <a href="images/probing.png"><img src="images/probing.png" loading="lazy" width="2041" height="672" alt="Linear probing accuracy at successive model stages compared with multiple-choice vision gain."></a>
+      <figcaption>Four-shot linear probing at the encoder, image tokens, and final token, next to zero-shot MCQ vision gain.</figcaption>
+    </figure>
+
+    <h3>Example failures</h3>
+    <figure>
+      <a href="images/qualitative_cases.png"><img src="images/qualitative_cases.png" loading="lazy" width="2200" height="1662" alt="Four cases: a shared wrong-sibling trap on brain MRI, a cancer called benign on endoscopy, over-specific guessing on ultrasound, and a dermoscopy case right on MCQ but wrong on open VQA."></a>
+      <figcaption>Select any figure to view it full size.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="scope">
+  <div class="wrap narrow">
+    <h2>Scope and limitations</h2>
+    <p class="justify">Each ladder tests one static 2D image without clinical history, labs, or 3D or whole-slide context, along one mutually exclusive tree. Labels are verified against original annotations and case reports, not re-read by multiple clinicians. Results measure visual perception, not clinical readiness. Closing the gap likely needs visual training aligned with open-ended readout and calibrated abstention, rather than larger multiple-choice datasets.</p>
+  </div>
+</section>
+
+<section id="bibtex" class="alt">
+  <div class="wrap narrow">
+    <div class="bib-head">
+      <h2>BibTeX</h2>
+      <button type="button" class="button" id="copy">Copy</button>
+    </div>
+<pre id="bib">@misc{dcunha2026biomedtaxonomy,
+  title  = {BioMedTaxonomy-Bench: Localizing Visual Perception Errors
+            in Vision-Language Models},
+  author = {D'Cunha, Ryan and Lozano, Alejandro and Yeung-Levy, Serena},
+  year   = {2026},
+  note   = {Preprint}
+}</pre>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Stanford University · Built for <a href="https://pages.github.com/">GitHub Pages</a></div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
