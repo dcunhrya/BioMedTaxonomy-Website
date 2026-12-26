@@ -212,3 +212,9 @@ showAnswer(0);
 setPlaying(playing);
 showPair(0);
 render();
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+tabs.forEach(tab => tab.addEventListener('click', () => tabs.forEach(t => {
+  t.setAttribute('aria-selected', t === tab);
+  document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+})));
