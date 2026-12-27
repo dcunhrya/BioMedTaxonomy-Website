@@ -375,29 +375,27 @@
 <!-- ===================================================================== -->
 <!-- METHOD: EVALUATION DESIGN & BIOMED-JEV                                -->
 <!-- ===================================================================== -->
-<section id="method" class="alt">
+<section id="method" class="alt compact-section">
   <div class="wrap">
-    <div class="section-head">
-      <span class="section-kicker">Evaluation Design</span>
+    <div class="section-head compact-head">
       <h2>Method</h2>
-      <p class="section-sub">Three components work together to isolate visual perception from format shortcuts and generic judge noise.</p>
     </div>
 
     <div class="pillars">
       <div class="pillar">
-        <span class="pillar-label">Primary evaluation</span>
-        <h4>Single-turn Open VQA</h4>
-        <p>One natural clinical question per image with no candidate list and no parent hint. Answers are mapped gold-blind to a single node and scored deterministically by tree lookup.</p>
+        <span class="pillar-label">Primary</span>
+        <h4>Open VQA</h4>
+        <p>One open question with no hints, graded by mapping to a single tree node.</p>
       </div>
       <div class="pillar">
         <span class="pillar-label">Upper bound</span>
-        <h4>Sibling-only MCQ ladders</h4>
-        <p>Coarse-to-fine questions built from the same trees. Options are restricted to mutually exclusive siblings, blocking cross-category elimination shortcuts.</p>
+        <h4>Sibling-only MCQ</h4>
+        <p>Coarse-to-fine menus restricted to sibling choices, blocking cross-category shortcuts.</p>
       </div>
       <div class="pillar">
         <span class="pillar-label">Local judge</span>
         <h4>BioMed-Jev (4B)</h4>
-        <p>Decouples gold-blind node grounding from tree scoring, matching frontier consensus on unseen trees (98% manual agreement; ~300× cheaper than Sonnet 5.5).</p>
+        <p>Maps open answers onto trees gold-blind (98% agreement, ~300× cheaper).</p>
       </div>
     </div>
   </div>
@@ -801,16 +799,52 @@
     <div class="seg-tabs" role="tablist" aria-label="Findings">
       <button type="button" class="seg-tab" role="tab" id="ftab-1" aria-controls="fpanel-1" aria-selected="true">
         <span class="seg-tab-num">01</span>
-        <span class="seg-tab-body"><b>Perceptual cliffs &amp; missed cancers</b></span>
+        <span class="seg-tab-body"><b>Medical tuning &amp; MCQ shift</b></span>
       </button>
       <button type="button" class="seg-tab" role="tab" id="ftab-2" aria-controls="fpanel-2" aria-selected="false">
         <span class="seg-tab-num">02</span>
-        <span class="seg-tab-body"><b>Medical tuning &amp; MCQ shift</b></span>
+        <span class="seg-tab-body"><b>Perceptual cliffs &amp; missed cancers</b></span>
       </button>
     </div>
 
-    <!-- Finding 1 -->
+    <!-- Finding 1 (Medical tuning & MCQ shift) -->
     <article class="finding-card finding-panel" role="tabpanel" id="fpanel-1" aria-labelledby="ftab-1">
+      <div class="stat-strip">
+        <div class="stat-pill amber">
+          <strong>8 / 8 models</strong>
+          <span>Shift to MCQ (+3 pp DiD)</span>
+        </div>
+        <div class="stat-pill warn">
+          <strong>1 / 8 gain · 3 / 8 drop</strong>
+          <span>Open L2 vs. base</span>
+        </div>
+        <div class="stat-pill">
+          <strong>Flat (51K → 34M)</strong>
+          <span>No corpus-scale gain</span>
+        </div>
+      </div>
+
+      <div class="finding-charts" id="finding-patterns">
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <h4>(a) Format shift (+3 pp DiD)</h4>
+          </div>
+          <ul class="legend chart-legend" id="scatter-legend"></ul>
+          <div id="chart-scatter"></div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <h4>(b) Base → Medical L2 deltas</h4>
+          </div>
+          <ul class="legend chart-legend" id="delta-legend"></ul>
+          <div id="chart-deltas"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Finding 2 (Perceptual cliffs & missed cancers) -->
+    <article class="finding-card finding-panel" role="tabpanel" id="fpanel-2" aria-labelledby="ftab-2" hidden>
       <div class="stat-strip">
         <div class="stat-pill">
           <strong>73% → 48%</strong>
@@ -849,42 +883,6 @@
           </div>
           <ul class="legend interactive chart-legend" id="onco-legend"></ul>
           <div id="chart-oncology"></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Finding 2 -->
-    <article class="finding-card finding-panel" role="tabpanel" id="fpanel-2" aria-labelledby="ftab-2" hidden>
-      <div class="stat-strip">
-        <div class="stat-pill amber">
-          <strong>8 / 8 models</strong>
-          <span>Shift to MCQ (+3 pp DiD)</span>
-        </div>
-        <div class="stat-pill warn">
-          <strong>1 / 8 gain · 3 / 8 drop</strong>
-          <span>Open L2 vs. base</span>
-        </div>
-        <div class="stat-pill">
-          <strong>Flat (51K → 34M)</strong>
-          <span>No corpus-scale gain</span>
-        </div>
-      </div>
-
-      <div class="finding-charts" id="finding-patterns">
-        <div class="chart-panel">
-          <div class="chart-panel-head">
-            <h4>(a) Format shift (+3 pp DiD)</h4>
-          </div>
-          <ul class="legend chart-legend" id="scatter-legend"></ul>
-          <div id="chart-scatter"></div>
-        </div>
-
-        <div class="chart-panel">
-          <div class="chart-panel-head">
-            <h4>(b) Base → Medical L2 deltas</h4>
-          </div>
-          <ul class="legend chart-legend" id="delta-legend"></ul>
-          <div id="chart-deltas"></div>
         </div>
       </div>
     </article>
