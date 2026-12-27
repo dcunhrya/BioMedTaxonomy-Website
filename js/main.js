@@ -375,7 +375,13 @@ function setPlaying(val) {
   clearInterval(cycleTimer);
   playBtn.textContent = playing ? 'Pause' : 'Play';
   if (playing) {
-    cycleTimer = setInterval(() => runPullFlow((curAnswer + 1) % ANSWER_KEYS.length, true), 4200);
+    cycleTimer = setInterval(() => {
+      if (curAnswer === ANSWER_KEYS.length - 1) {
+        playStagedReveal();
+      } else {
+        runPullFlow(curAnswer + 1, false);
+      }
+    }, 3400);
   }
 }
 
@@ -464,14 +470,8 @@ caseDeck.addEventListener('mouseleave', () => {
 // =========================================================================
 // 3. INTERACTIVE FIG 4A SVG DIAGRAM + SYNCED PROBE GRAPH & WEIGHT MATRIX
 // =========================================================================
-const STAGE_SUBS = {
-  vit:  '4-Shot Probe · ViT patches (+18 pp)',
-  img:  '4-Shot Probe · Img tokens (+17 pp)',
-  last: '4-Shot Probe · Last token (+18 pp)',
-};
 const psBarProbe = document.querySelector('#ps-bar-probe');
 const psBarZero = document.querySelector('#ps-bar-zero');
-const psBarProbeSub = document.querySelector('#ps-bar-probe-sub');
 
 function selectProbeStage(id) {
   document.querySelectorAll('#probe-schem .svg-stage').forEach(el => {
@@ -483,7 +483,6 @@ function selectProbeStage(id) {
   const isHead = id === 'head';
   psBarProbe.setAttribute('stroke-width', isHead ? '1.2' : '2.2');
   psBarZero.setAttribute('stroke-width', isHead ? '2.4' : '1.4');
-  if (!isHead && STAGE_SUBS[id]) psBarProbeSub.textContent = STAGE_SUBS[id];
 }
 document.querySelectorAll('#probe-schem .svg-stage').forEach(el => {
   const act = () => selectProbeStage(el.dataset.stage);
