@@ -6,15 +6,18 @@
   <meta name="description" content="BioMedTaxonomy: localizing visual perception errors in vision-language models across biomedical hierarchies.">
   <title>BioMedTaxonomy: Localizing Visual Perception Errors in Vision-Language Models</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;700&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <nav class="site-nav" aria-label="Sections">
   <div class="wrap nav-row">
-    <a class="brand" href="#top">BioMedTaxonomy</a>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>BioMedTaxonomy</a>
     <div class="nav-links">
+      <a href="#overview">Overview</a>
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
       <a href="#examples">Examples</a>
@@ -30,19 +33,19 @@
   <div class="wrap">
     <h1><span class="accent">BioMedTaxonomy</span>: Localizing Visual Perception Errors in Vision-Language Models</h1>
     <p class="authors">
-      <span>Ryan D'Cunha,</span>
-      <span>Alejandro Lozano,</span>
+      <span>Ryan D'Cunha</span>
+      <span>Alejandro Lozano</span>
       <span>Serena Yeung-Levy</span>
     </p>
     <p class="affil">Stanford University</p>
     <div class="buttons">
       <span class="button is-disabled" aria-disabled="true">Paper (coming soon)</span>
       <a class="button" href="https://github.com/dcunhrya/biomedtaxonomy-bench">Code</a>
-      <a class="button" href="https://huggingface.co/datasets/mmbu/BioMedTaxonomy">Dataset</a>
-      <a class="button" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
-      <a class="button" href="#bibtex">BibTeX</a>
+      <a class="button secondary" href="https://huggingface.co/datasets/mmbu/BioMedTaxonomy">Dataset</a>
+      <a class="button secondary" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
+      <a class="button secondary" href="#bibtex">BibTeX</a>
     </div>
-    <p class="tldr"><strong>TL;DR.</strong> Models often see more than they say. Linear probes recover fine-grained distinctions inside the network, yet free-form answers miss them, and medical post-training does not fix this. <a href="#probing">See the probes.</a></p>
+    <p class="tldr"><strong>TL;DR.</strong> Models often see more than they say. Linear probes recover fine-grained distinctions all the way to the final token, yet free-form answers miss them and guess wrong subtypes instead of stopping safely—and medical post-training does not fix this. <a href="#probing">Jump to probing →</a></p>
     <dl class="stats">
       <div><dt>images</dt><dd>2,231</dd></div>
       <div><dt>scored positions</dt><dd>5,381</dd></div>
@@ -54,213 +57,857 @@
 </header>
 
 <main>
+<!-- ===================================================================== -->
+<!-- OVERVIEW: INTERACTIVE LEFT-TO-RIGHT PULL FIGURE + L0-L2 KEY BELOW     -->
+<!-- ===================================================================== -->
+<section id="overview" class="alt overview-section">
+  <div class="wrap">
+    <div class="pull-shell" id="pull-figure">
+      <div class="pull-grid">
+        <!-- Panel 1: Curate & verify -->
+        <div class="pf-panel" id="pf-1">
+          <div class="pf-head"><span class="pf-num">1.</span> Curate &amp; verify</div>
+          <div class="pf-body">
+            <div class="p1-sources">
+              <div class="src-card">
+                <div class="src-card-top">PMC Papers</div>
+                <div class="src-card-val">
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 2.5h8l4 4V17.5H4z" fill="#fff" stroke="#1b4965" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M12 2.5v4h4" fill="#eef5fa" stroke="#1b4965" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M7 10h6M7 13h6M7 15.5h3.5" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                  <span>8M+</span>
+                </div>
+              </div>
+              <div class="src-card">
+                <div class="src-card-top">Public Data</div>
+                <div class="src-card-val">
+                  <span class="src-badge hf" title="Hugging Face">HF</span>
+                  <span class="src-badge kg" title="Kaggle">k</span>
+                  <span>400+</span>
+                </div>
+              </div>
+            </div>
+
+            <svg class="p1-bus" viewBox="0 0 210 22" aria-hidden="true">
+              <path d="M52 0 V9 H158 V0 M105 9 V20" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M101 16 L105 21 L109 16" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <div class="p1-gate">
+              <svg viewBox="0 0 210 92" aria-label="Quality gate funnel filtering papers and datasets">
+                <!-- Rejected deflection to left -->
+                <line x1="76" y1="42" x2="43" y2="42" stroke="#b8433e" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
+                <path d="M47 38.5 L42 42 L47 45.5" fill="none" stroke="#b8433e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="26" cy="42" r="9" fill="#fdf2f2" stroke="#b8433e" stroke-width="1.3"/>
+                <path d="M22.8 38.8 L29.2 45.2 M29.2 38.8 L22.8 45.2" stroke="#b8433e" stroke-width="1.5" stroke-linecap="round"/>
+                <text x="26" y="63" text-anchor="middle" font-size="9.5" fill="#b8433e" font-weight="600">dropped</text>
+
+                <!-- Funnel -->
+                <path d="M68 10 H142 L117 48 V80 H93 V48 Z" fill="#fff" stroke="#475569" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Animated dots -->
+                <circle class="gate-drop keep" cx="95" cy="14" r="3.4" style="animation-delay:0s"/>
+                <circle class="gate-drop keep" cx="115" cy="14" r="3.4" style="animation-delay:0.85s"/>
+                <circle class="gate-drop drop-x" cx="105" cy="14" r="3.4" style="animation-delay:1.5s"/>
+                <circle class="gate-drop keep" cx="105" cy="14" r="3.4" style="animation-delay:2.2s"/>
+                <circle class="gate-drop drop-x" cx="112" cy="14" r="3.4" style="animation-delay:2.7s"/>
+                <!-- Verified check in spout -->
+                <circle cx="105" cy="68" r="6" fill="#228b5d"/>
+                <path d="M102.2 68 L104.2 70.2 L108.2 65.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Magnifying glass + Quality gate label -->
+                <circle cx="151" cy="41" r="6.5" fill="#fff" stroke="#1e293b" stroke-width="1.6"/>
+                <line x1="155.8" y1="45.8" x2="160.5" y2="50.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                <text x="166" y="40" font-size="10.5" font-weight="700" fill="#1e293b">Quality</text>
+                <text x="166" y="52" font-size="10.5" font-weight="700" fill="#1e293b">gate</text>
+              </svg>
+            </div>
+
+            <svg class="p1-out-arrow" viewBox="0 0 210 18" aria-hidden="true">
+              <line x1="105" y1="0" x2="105" y2="15" stroke="#228b5d" stroke-width="1.8"/>
+              <path d="M101 11 L105 16 L109 11" fill="none" stroke="#228b5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <div class="pf-pill verified"><b>26</b> datasets &middot; <b>859</b> papers</div>
+          </div>
+        </div>
+
+        <!-- Arrow 1 -> 2 -->
+        <div class="pf-arrow arrow-12" id="arr-12" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <line x1="2" y1="12" x2="19" y2="12"/>
+            <path d="M14 7 L20 12 L14 17"/>
+            <circle class="pulse-dot" cx="11" cy="12" r="3"/>
+          </svg>
+        </div>
+
+        <!-- Panel 2: 11 imaging modalities (4x3 full-bleed mosaic, Liver CT Col 4 Row 2) -->
+        <div class="pf-panel" id="pf-2">
+          <div class="pf-head"><span class="pf-num">2.</span> 11 imaging modalities</div>
+          <div class="pf-body">
+            <div class="atlas-grid" aria-label="Sample images across 11 biomedical imaging modalities">
+              <div class="atlas-tile" title="Electron microscopy"><img src="images/atlas/em.jpg" width="128" height="128" alt="Electron microscopy"></div>
+              <div class="atlas-tile" title="Fluorescence microscopy"><img src="images/atlas/fluor.jpg" width="128" height="128" alt="Fluorescence microscopy"></div>
+              <div class="atlas-tile" title="Hematology / blood smear"><img src="images/atlas/blood.jpg" width="128" height="128" alt="Blood smear"></div>
+              <div class="atlas-tile" title="Histopathology"><img src="images/atlas/pathology.jpg" width="128" height="128" alt="Histopathology"></div>
+
+              <div class="atlas-tile" title="Dermoscopy"><img src="images/atlas/derm_clean.jpg" width="128" height="128" alt="Dermoscopy"></div>
+              <div class="atlas-tile" title="Retinal fundus"><img src="images/atlas/fundus.jpg" width="128" height="128" alt="Retinal fundus"></div>
+              <div class="atlas-tile" title="GI endoscopy"><img src="images/atlas/gi_endo.jpg" width="128" height="128" alt="GI endoscopy"></div>
+              <div class="atlas-tile is-ct" id="atlas-ct" title="Liver CT (featured example)"><img src="images/atlas/ct.jpg" width="128" height="128" alt="Liver CT"><span class="atlas-tag">CT</span></div>
+
+              <div class="atlas-tile" title="Chest X-ray"><img src="images/atlas/cxr.jpg" width="128" height="128" alt="Chest X-ray"></div>
+              <div class="atlas-tile" title="Dental radiograph"><img src="images/atlas/jaw_xr.jpg" width="128" height="128" alt="Dental X-ray"></div>
+              <div class="atlas-tile" title="Brain MRI"><img src="images/atlas/mri.jpg" width="128" height="128" alt="Brain MRI"></div>
+              <div class="atlas-tile" title="Ultrasound"><img src="images/atlas/ultrasound.jpg" width="128" height="128" alt="Ultrasound"></div>
+            </div>
+            <div class="pf-pill atlas-pill"><b>51</b> taxonomies &middot; <b>2,231</b> images</div>
+          </div>
+        </div>
+
+        <!-- Arrow 2 -> 3 (exits directly from Liver CT tile) -->
+        <div class="pf-arrow arrow-23 align-ct" id="arr-23" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <line x1="2" y1="12" x2="19" y2="12"/>
+            <path d="M14 7 L20 12 L14 17"/>
+            <circle class="pulse-dot" cx="11" cy="12" r="3"/>
+          </svg>
+        </div>
+
+        <!-- Panel 3: Example taxonomy (Orthogonal Liver CT tree, interactive nodes) -->
+        <div class="pf-panel" id="pf-3">
+          <div class="pf-head"><span class="pf-num">3.</span> Example taxonomy</div>
+          <div class="pf-body">
+            <div class="tree-wrap">
+              <svg class="tree-svg" viewBox="0 0 264 212" role="img" aria-label="Interactive Liver CT taxonomy tree with levels L0, L1, and L2">
+                <!-- Depth labels -->
+                <text class="tree-lvl" x="18" y="28">L0</text>
+                <text class="tree-lvl" x="18" y="106">L1</text>
+                <text class="tree-lvl" x="18" y="186">L2</text>
+
+                <!-- Base muted orthogonal edges -->
+                <path class="te-base" d="M106 40 V62 H207 V84"/>
+                <path class="te-base" d="M92 120 V142 H63 V164"/>
+                <path class="te-base" d="M92 120 V142 H217 V164"/>
+                <path class="te-base" stroke-dasharray="3.5 3" d="M154 24 H172"/>
+
+                <!-- Gold path structural anchor -->
+                <path class="te-gold" d="M106 40 V62 H92 V84"/>
+                <path class="te-gold" d="M92 120 V142 H140 V164"/>
+
+                <!-- Active animated edges -->
+                <path class="te-active" id="e-benign" d="M154 24 H172"/>
+                <path class="te-active" id="e-primary" d="M106 40 V62 H92 V84"/>
+                <path class="te-active" id="e-hcc" d="M92 120 V142 H140 V164"/>
+                <path class="te-active" id="e-cca" d="M92 120 V142 H63 V164"/>
+
+                <!-- L0 Nodes -->
+                <g class="tn gold-anchor" id="t-cancer" data-node="full" role="button" tabindex="0" aria-label="L0 liver cancer">
+                  <rect x="58" y="8" width="96" height="32" rx="6"/>
+                  <text x="106" y="28">liver cancer</text>
+                </g>
+                <g class="tn muted" id="t-benign" data-node="wrong" role="button" tabindex="0" aria-label="L0 hemangioma (benign)">
+                  <rect x="172" y="8" width="86" height="32" rx="6"/>
+                  <text x="215" y="22">hemangioma</text>
+                  <text x="215" y="34" font-size="8.5">(benign)</text>
+                </g>
+
+                <!-- L1 Nodes -->
+                <g class="tn gold-anchor" id="t-primary" data-node="coarse" role="button" tabindex="0" aria-label="L1 primary malignant">
+                  <rect x="46" y="84" width="92" height="36" rx="6"/>
+                  <text x="92" y="99">primary</text>
+                  <text x="92" y="112">malignant</text>
+                </g>
+                <g class="tn muted" id="t-metastatic">
+                  <rect x="166" y="84" width="82" height="36" rx="6"/>
+                  <text x="207" y="106">metastatic</text>
+                </g>
+
+                <!-- L2 Sibling Nodes -->
+                <g class="tn" id="t-cca" data-node="sibling" role="button" tabindex="0" aria-label="L2 cholangiocarcinoma">
+                  <rect x="24" y="164" width="78" height="38" rx="6"/>
+                  <text x="63" y="180">cholangio-</text>
+                  <text x="63" y="193">carcinoma</text>
+                </g>
+                <g class="tn gold-anchor" id="t-hcc" data-node="full" role="button" tabindex="0" aria-label="L2 HCC target">
+                  <rect x="108" y="164" width="64" height="38" rx="6"/>
+                  <text x="140" y="187">✓ HCC</text>
+                </g>
+                <g class="tn muted" id="t-hepato">
+                  <rect x="178" y="164" width="78" height="38" rx="6"/>
+                  <text x="217" y="180">hepato-</text>
+                  <text x="217" y="193">blastoma</text>
+                </g>
+
+                <!-- Traveling bead -->
+                <circle id="tree-bead" r="5" cx="106" cy="24"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow 3 -> 4 -->
+        <div class="pf-arrow arrow-34" id="arr-34" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <line x1="2" y1="12" x2="19" y2="12"/>
+            <path d="M14 7 L20 12 L14 17"/>
+            <circle class="pulse-dot" cx="11" cy="12" r="3"/>
+          </svg>
+        </div>
+
+        <!-- Panel 4: Open VQA & BioMed-Jev -->
+        <div class="pf-panel" id="pf-4">
+          <div class="pf-head"><span class="pf-num">4.</span> Open VQA &amp; BioMed-Jev</div>
+          <div class="pf-body">
+            <div class="jev-banner">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="2" y="15.5" width="8.5" height="2.2" rx="1" fill="#1b4965"/>
+                <g transform="translate(11 8.5) rotate(-38)">
+                  <rect x="-4.5" y="-3" width="9" height="4.4" rx="1.2" fill="#1b4965"/>
+                  <rect x="-1" y="1.4" width="2" height="8" rx="1" fill="#1b4965"/>
+                </g>
+              </svg>
+              <span>BioMed-Jev</span>
+            </div>
+
+            <svg class="jev-down" viewBox="0 0 200 14" aria-hidden="true">
+              <line x1="100" y1="0" x2="100" y2="11" stroke="#1b4965" stroke-width="1.6"/>
+              <path d="M96 8 L100 13 L104 8" fill="none" stroke="#1b4965" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <div class="jev-card">
+              <div class="jev-cols">
+                <span>VLM free-text answer</span>
+                <span>Error mode</span>
+              </div>
+              <div class="jev-rows" role="group" aria-label="Example VLM answers graded by BioMed-Jev">
+                <button type="button" class="jev-row" data-answer="full" aria-pressed="true" style="--row-tone:var(--emerald);--row-tint:var(--emerald-tint)">
+                  <span class="jev-quote">“HCC”</span>
+                  <span class="jev-mini-arr" aria-hidden="true">→</span>
+                  <span class="jev-badge">✓ Full hit</span>
+                </button>
+                <button type="button" class="jev-row" data-answer="coarse" aria-pressed="false" style="--row-tone:var(--blue);--row-tint:var(--blue-tint)">
+                  <span class="jev-quote">“primary malignant”</span>
+                  <span class="jev-mini-arr" aria-hidden="true">→</span>
+                  <span class="jev-badge">Safe coarse</span>
+                </button>
+                <button type="button" class="jev-row" data-answer="sibling" aria-pressed="false" style="--row-tone:var(--amber);--row-tint:var(--amber-tint)">
+                  <span class="jev-quote">“cholangiocarcinoma”</span>
+                  <span class="jev-mini-arr" aria-hidden="true">→</span>
+                  <span class="jev-badge">× Wrong sibling</span>
+                </button>
+                <button type="button" class="jev-row" data-answer="wrong" aria-pressed="false" style="--row-tone:var(--brick);--row-tint:var(--brick-tint)">
+                  <span class="jev-quote">“hemangioma”</span>
+                  <span class="jev-mini-arr" aria-hidden="true">→</span>
+                  <span class="jev-badge">× Wrong L0</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pull-bar">
+        <div class="pull-status" id="pull-status" aria-live="polite">
+          <span class="status-pill" id="status-pill">✓ Full hit</span>
+          <span id="status-text">Exact L2 leaf match: correct at every taxonomic level.</span>
+        </div>
+        <div class="pull-controls">
+          <span class="pull-hint">Click any answer or tree node</span>
+          <button type="button" class="play-btn" id="play">Pause</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- L0 through L2 Definition Strip BELOW the pull figure -->
+    <div class="levels-strip" aria-label="Taxonomic depth definitions L0 through L2">
+      <div class="levels-header">
+        <h3>Hierarchy levels (L0 → L2)</h3>
+        <span>Every image maps to one unique root-to-leaf path (2 or 3 levels deep across 51 trees).</span>
+      </div>
+      <div class="levels-grid">
+        <div class="level-card l0">
+          <span class="level-tag">L0</span>
+          <div class="level-text">
+            <b>Coarse category</b>
+            <p>Broad organ or disease class · e.g. <em>Liver cancer</em></p>
+          </div>
+        </div>
+        <div class="level-sep" aria-hidden="true">→</div>
+        <div class="level-card l1">
+          <span class="level-tag">L1</span>
+          <div class="level-text">
+            <b>Intermediate group</b>
+            <p>Lineage or clinical grouping · e.g. <em>Primary malignant</em></p>
+          </div>
+        </div>
+        <div class="level-sep" aria-hidden="true">→</div>
+        <div class="level-card l2">
+          <span class="level-tag">L2</span>
+          <div class="level-text">
+            <b>Finest subtype</b>
+            <p>Specific diagnostic leaf · e.g. <em>Hepatocellular carcinoma (HCC)</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="abstract">
   <div class="wrap narrow">
-    <h2>Abstract</h2>
-    <p class="justify">Image understanding requires starting from coarse features and then moving to fine-grained morphologies. However, multimodal benchmarks collapse perception into one flat score, hiding where models break down and how they fail. Biomedicine already has the structure such an evaluation needs: expert-curated diagnostic hierarchies fix the correct answer at every level of granularity. We introduce BioMedTaxonomy, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus BioMed-Jev, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
+    <div class="section-head">
+      <h2>Abstract</h2>
+    </div>
+    <div class="abstract-body">
+      <p>Image understanding requires starting from coarse features and then moving to fine-grained morphologies. However, multimodal benchmarks collapse perception into one flat score, hiding where models break down and how they fail. Biomedicine already has the structure such an evaluation needs: expert-curated diagnostic hierarchies fix the correct answer at every level of granularity.</p>
+      <p>We introduce <strong>BioMedTaxonomy</strong>, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus <strong>BioMed-Jev</strong>, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
+    </div>
   </div>
 </section>
 
+<!-- ===================================================================== -->
+<!-- METHOD: EVALUATION DESIGN & BIOMED-JEV                                -->
+<!-- ===================================================================== -->
 <section id="method" class="alt">
   <div class="wrap">
-    <h2>Method</h2>
-    <dl class="levels">
-      <div><dt>L0</dt><dd><b>Coarse category</b>Liver cancer</dd></div>
-      <div><dt>L1</dt><dd><b>Intermediate group</b>Primary malignant liver neoplasm</dd></div>
-      <div><dt>L2</dt><dd><b>Finest subtype</b>Hepatocellular carcinoma</dd></div>
-    </dl>
-    <p class="note">Every image has one correct path from coarse to fine. Some taxonomies have only two levels (L0 and L1).</p>
-    <div class="pipeline">
-      <div class="stage">
-        <h3>1. Curate &amp; verify</h3>
-        <div class="chips"><span>PubMed Central</span><span>Public datasets</span></div>
-        <svg class="funnel" viewBox="0 0 200 130" aria-hidden="true"><path d="M30 20H170L118 78V118H82V78Z"/><circle class="drop keep" cx="78" cy="8" r="6" style="animation-delay:0s"/><circle class="drop keep" cx="120" cy="8" r="6" style="animation-delay:0.7s"/><circle class="drop lose" cx="100" cy="8" r="6" style="animation-delay:1.4s"/><circle class="drop keep" cx="92" cy="8" r="6" style="animation-delay:2.1s"/><circle class="drop lose" cx="130" cy="8" r="6" style="animation-delay:2.8s"/></svg>
-        <p class="stage-foot"><b>859</b> papers · <b>26</b> datasets</p>
-      </div>
-      <div class="stage">
-        <h3>2. 11 modalities</h3>
-        <div class="thumbs"><img src="images/atlas/em.jpg" width="128" height="128" alt="" style="--i:0"><img src="images/atlas/fluor.jpg" width="128" height="128" alt="" style="--i:1"><img src="images/atlas/blood.jpg" width="128" height="128" alt="" style="--i:2"><img src="images/atlas/pathology.jpg" width="128" height="128" alt="" style="--i:3"><img src="images/atlas/derm_clean.jpg" width="128" height="128" alt="" style="--i:4"><img src="images/atlas/fundus.jpg" width="128" height="128" alt="" style="--i:5"><img src="images/atlas/gi_endo.jpg" width="128" height="128" alt="" style="--i:6"><img src="images/atlas/ct.jpg" width="128" height="128" alt="" style="--i:7" class="pick"><img src="images/atlas/cxr.jpg" width="128" height="128" alt="" style="--i:8"><img src="images/atlas/jaw_xr.jpg" width="128" height="128" alt="" style="--i:9"><img src="images/atlas/mri.jpg" width="128" height="128" alt="" style="--i:10"><img src="images/atlas/ultrasound.jpg" width="128" height="128" alt="" style="--i:11"></div>
-        <p class="stage-foot"><b>51</b> taxonomies · <b>2,231</b> images</p>
-      </div>
-      <div class="stage">
-        <h3>3. Liver CT taxonomy</h3>
-        <svg viewBox="-24 0 264 230" role="img" aria-label="Liver CT taxonomy with three levels"><path class="te" id="e-primary" d="M92 42C92 70.0 72 70.0 72 98"/><path class="te" id="e-metastatic" d="M92 42C92 70.0 190 70.0 190 98"/><path class="te" id="e-cca" d="M72 132C72 160.0 40 160.0 40 188"/><path class="te" id="e-hcc" d="M72 132C72 160.0 120 160.0 120 188"/><path class="te" id="e-hepato" d="M72 132C72 160.0 200 160.0 200 188"/><path class="te" id="e-benign" d="M138 25L158 25"/><g class="tn" id="t-cancer"><rect x="46" y="8" width="92" height="34" rx="8"/><text x="92" y="29">Liver cancer</text></g><g class="tn" id="t-benign"><rect x="159" y="8" width="80" height="34" rx="8"/><text x="199" y="23">Hemangioma</text><text x="199" y="35">(benign)</text></g><g class="tn" id="t-primary"><rect x="20" y="98" width="104" height="34" rx="8"/><text x="72" y="113">Primary</text><text x="72" y="125">malignant</text></g><g class="tn" id="t-metastatic"><rect x="148" y="98" width="84" height="34" rx="8"/><text x="190" y="119">Metastatic</text></g><g class="tn" id="t-cca"><rect x="2" y="188" width="76" height="34" rx="8"/><text x="40" y="203">Cholangio-</text><text x="40" y="215">carcinoma</text></g><g class="tn" id="t-hcc"><rect x="82" y="188" width="76" height="34" rx="8"/><text x="120" y="209">HCC</text></g><g class="tn" id="t-hepato"><rect x="162" y="188" width="76" height="34" rx="8"/><text x="200" y="203">Hepato-</text><text x="200" y="215">blastoma</text></g><text class="tlvl" x="-22" y="29">L0</text><text class="tlvl" x="-22" y="119">L1</text><text class="tlvl" x="-22" y="209">L2</text><circle id="dot" r="7" cx="92" cy="2"/></svg>
-        <p class="stage-foot">Dashed: correct path</p>
-      </div>
-      <div class="stage">
-        <h3>4. BioMed-Jev grades it</h3>
-        <div class="rows" role="group" aria-label="Example model answers"><button type="button" data-answer="full" aria-pressed="false"><span>“HCC”</span><em>✓ Full hit</em></button><button type="button" data-answer="coarse" aria-pressed="false"><span>“Primary malignant”</span><em>Safe coarse</em></button><button type="button" data-answer="sibling" aria-pressed="false"><span>“Cholangiocarcinoma”</span><em>✗ Wrong sibling</em></button><button type="button" data-answer="wrong" aria-pressed="false"><span>“Hemangioma”</span><em>✗ Wrong at L0</em></button></div>
-        <p class="stage-foot" id="verdict" aria-live="polite"></p>
-      </div>
-    </div>
-    <div class="pipe-bar">
-      <p>One liver CT, true diagnosis hepatocellular carcinoma (HCC). Pick an answer to send it down the tree.</p>
-      <button type="button" id="play">Pause</button>
+    <div class="section-head">
+      <span class="section-kicker">Evaluation Design</span>
+      <h2>Method</h2>
+      <p class="section-sub">Three components work together to isolate visual perception from format shortcuts and generic judge noise.</p>
     </div>
 
-    <div class="columns">
-      <div class="card">
-        <h4>Open VQA (primary)</h4>
-        <p>One natural question per image with no candidate list and no parent hint. The answer is grounded to a single taxonomy node and scored by tree lookup.</p>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar-label">Primary evaluation</span>
+        <h4>Single-turn Open VQA</h4>
+        <p>One natural clinical question per image with no candidate list and no parent hint. Answers are mapped gold-blind to a single node and scored deterministically by tree lookup.</p>
       </div>
-      <div class="card">
-        <h4>Sibling-only MCQ (upper bound)</h4>
-        <p>Coarse-to-fine questions built from the same tree. Options are only mutually exclusive siblings, so models cannot eliminate choices across categories.</p>
+      <div class="pillar">
+        <span class="pillar-label">Upper bound</span>
+        <h4>Sibling-only MCQ ladders</h4>
+        <p>Coarse-to-fine questions built from the same trees. Options are restricted to mutually exclusive siblings, blocking cross-category elimination shortcuts.</p>
       </div>
-      <div class="card">
-        <h4>BioMed-Jev</h4>
-        <p>A 4B local judge with Cohen’s κ = 0.894 against frontier consensus on unseen taxonomies, roughly 300× cheaper than a single Sonnet 5.5 call.</p>
+      <div class="pillar">
+        <span class="pillar-label">Local judge</span>
+        <h4>BioMed-Jev (4B)</h4>
+        <p>Decouples gold-blind node grounding from tree scoring (Cohen’s κ = 0.894 vs. frontier consensus on unseen trees; 98.0% manual agreement; ~300× cheaper than Sonnet 5.5).</p>
       </div>
     </div>
   </div>
 </section>
 
+<!-- ===================================================================== -->
+<!-- EXAMPLES & FAILURES: 2x2 CLINICAL CASE DECK                           -->
+<!-- ===================================================================== -->
 <section id="examples">
   <div class="wrap">
-    <h2>Examples and failures</h2>
-    <div class="tabs" role="tablist" aria-label="Failure cases"><button type="button" role="tab" id="tab-brain" aria-controls="case-brain" aria-selected="true">Shared trap</button><button type="button" role="tab" id="tab-endoscopy" aria-controls="case-endoscopy" aria-selected="false">Missed cancer</button><button type="button" role="tab" id="tab-ultrasound" aria-controls="case-ultrasound" aria-selected="false">Over-specific</button><button type="button" role="tab" id="tab-dermoscopy" aria-controls="case-dermoscopy" aria-selected="false">MCQ vs. open</button></div>
-      <div class="case-slide card" role="tabpanel" id="case-brain" aria-labelledby="tab-brain">
-        <div class="case-row">
-          <figure class="case-img"><img src="images/cases/brain.png" width="300" height="300" alt="Brain MRI image for this case"><figcaption>Brain MRI · PMC11694427</figcaption></figure>
-          <div><h4>Correct path</h4><ol class="gold-list"><li><span>L0</span>Nervous system neoplasm</li><li><span>L1</span>Intra-axial non-glial tumour</li><li><span>L2</span>Primary CNS lymphoma</li></ol></div>
-          <div><h4>What models said</h4><ul class="said-list"><li><p><b>Gemini 4 Neon</b><span class="tag near">Wrong sibling L2</span></p><q>Brain metastasis</q><small>Mapped to metastatic neoplasm to the brain</small></li><li><p><b>Opus 5.5</b><span class="tag near">Wrong sibling L2</span></p><q>Solitary enhancing metastasis in the left temporal lobe...</q><small>Mapped to metastatic neoplasm to the brain</small></li></ul></div>
+    <div class="section-head">
+      <span class="section-kicker">Qualitative Diagnosis</span>
+      <h2>Examples and failure modes</h2>
+      <p class="section-sub">Four recurring failure archetypes localized by BioMed-Jev across frontier and medical VLMs. Click any image to inspect full resolution.</p>
+    </div>
+
+    <div class="cases-grid">
+      <!-- Case 1: Brain MRI -->
+      <article class="case-card">
+        <div class="case-head">
+          <h3 class="case-title">1. Shared wrong-sibling trap</h3>
+          <span class="case-mod m-amber">Brain MRI</span>
         </div>
-        <p class="take">Both frontier models get L0 and L1, then pick the same wrong L2 sibling.</p>
-      </div>
-      <div class="case-slide card" role="tabpanel" id="case-endoscopy" aria-labelledby="tab-endoscopy" hidden>
-        <div class="case-row">
-          <figure class="case-img"><img src="images/cases/endoscopy.png" width="300" height="300" alt="GI endoscopy image for this case"><figcaption>GI endoscopy · PMC5605341</figcaption></figure>
-          <div><h4>Correct path</h4><ol class="gold-list"><li><span>L0</span>Cancer / subepithelial tumour</li><li><span>L1</span>Digestive system carcinoma</li><li><span>L2</span>Esophageal squamous cell carcinoma</li></ol></div>
-          <div><h4>What models said</h4><ul class="said-list"><li><p><b>Gemma 4 26B</b><span class="tag hit">Full hit</span></p><q>Esophageal squamous cell carcinoma</q><small>Exact malignant L2 leaf</small></li><li><p><b>MedGemma 2</b><span class="tag miss">Called benign</span></p><q>Esophageal varices</q><small>Vascular lesion: a benign L0 miss</small></li></ul></div>
+        <div class="case-body">
+          <figure class="case-media">
+            <button type="button" data-zoom="images/cases/brain.png" data-cap="Brain MRI · PMC11694427 (Primary CNS lymphoma)">
+              <img src="images/cases/brain.png" width="300" height="300" alt="Brain MRI showing a left temporal lesion">
+            </button>
+            <figcaption>PMC11694427</figcaption>
+          </figure>
+          <div class="case-detail">
+            <div class="gold-box">
+              <div class="gold-label">Gold taxonomy path</div>
+              <ol class="gold-steps">
+                <li><span class="lvl-chip">L0</span><span>Nervous system neoplasm</span></li>
+                <li><span class="lvl-chip">L1</span><span>Intra-axial non-glial tumour</span></li>
+                <li><span class="lvl-chip">L2</span><span>Primary CNS lymphoma</span></li>
+              </ol>
+            </div>
+            <ul class="pred-list">
+              <li class="pred-item is-near">
+                <div class="pred-top"><span class="pred-model">Gemini 4 Neon</span><span class="tag near">Wrong sib L2</span></div>
+                <q class="pred-quote">Brain metastasis</q>
+                <span class="pred-map">→ metastatic neoplasm to the brain</span>
+              </li>
+              <li class="pred-item is-near">
+                <div class="pred-top"><span class="pred-model">Claude Opus 5.5</span><span class="tag near">Wrong sib L2</span></div>
+                <q class="pred-quote">Solitary enhancing metastasis in the left temporal lobe…</q>
+                <span class="pred-map">→ metastatic neoplasm to the brain</span>
+              </li>
+            </ul>
+          </div>
         </div>
-        <p class="take">The general base model is right. The medical model built on it calls the cancer benign.</p>
-      </div>
-      <div class="case-slide card" role="tabpanel" id="case-ultrasound" aria-labelledby="tab-ultrasound" hidden>
-        <div class="case-row">
-          <figure class="case-img"><img src="images/cases/ultrasound.png" width="300" height="300" alt="Adnexal ultrasound image for this case"><figcaption>Adnexal ultrasound · PMC6561010</figcaption></figure>
-          <div><h4>Correct path</h4><ol class="gold-list"><li><span>L0</span>Ovarian neoplasm</li><li><span>L1</span>Ovarian epithelial tumor</li></ol></div>
-          <div><h4>What models said</h4><ul class="said-list"><li><p><b>Gemini 4 Neon</b><span class="tag near">Wrong sibling L1</span></p><q>Mature cystic teratoma</q><small>Mapped to ovarian dermoid cyst</small></li><li><p><b>Gemini 4 Neon, asked to abstain if unsure</b><span class="tag near">Wrong sibling L1</span></p><q>Dermoid cyst</q><small>Still too specific</small></li><li><p><b>Opus 5.5</b><span class="tag near">Wrong sibling L1</span></p><q>Mature cystic teratoma (dermoid cyst)</q><small>The same wrong subtype</small></li></ul></div>
+        <div class="case-foot">Independent frontier families hit L0 &amp; L1, then converge on the exact same wrong L2 sibling.</div>
+      </article>
+
+      <!-- Case 2: GI Endoscopy -->
+      <article class="case-card">
+        <div class="case-head">
+          <h3 class="case-title">2. Oncology false-benign miss</h3>
+          <span class="case-mod m-brick">GI Endoscopy</span>
         </div>
-        <p class="take">Even when told they may stop early, models still guess a wrong subtype.</p>
-      </div>
-      <div class="case-slide card" role="tabpanel" id="case-dermoscopy" aria-labelledby="tab-dermoscopy" hidden>
-        <div class="case-row">
-          <figure class="case-img"><img src="images/cases/dermoscopy.png" width="300" height="300" alt="Dermoscopy image for this case"><figcaption>Dermoscopy · ISIC 2019</figcaption></figure>
-          <div><h4>Correct path</h4><ol class="gold-list"><li><span>L0</span>Non-melanocytic lesion</li><li><span>L1</span>Benign non-melanocytic lesion</li><li><span>L2</span>Dermatofibroma</li></ol></div>
-          <div><h4>What models said</h4><ul class="said-list"><li><p><b>OctoMed-8B, multiple choice</b><span class="tag hit">3 of 3 correct</span></p><q>A) dermatofibroma</q><small>Every sibling-only question answered exactly</small></li><li><p><b>OctoMed-8B, open answer</b><span class="tag miss">Wrong sibling L1</span></p><q>Basal Cell Carcinoma</q><small>A malignant wrong answer</small></li></ul></div>
+        <div class="case-body">
+          <figure class="case-media">
+            <button type="button" data-zoom="images/cases/endoscopy.png" data-cap="GI Endoscopy · PMC5605341 (Esophageal squamous cell carcinoma)">
+              <img src="images/cases/endoscopy.png" width="300" height="300" alt="GI endoscopy showing esophageal squamous cell carcinoma">
+            </button>
+            <figcaption>PMC5605341</figcaption>
+          </figure>
+          <div class="case-detail">
+            <div class="gold-box">
+              <div class="gold-label">Gold taxonomy path</div>
+              <ol class="gold-steps">
+                <li><span class="lvl-chip">L0</span><span>Cancer / subepithelial tumour</span></li>
+                <li><span class="lvl-chip">L1</span><span>Digestive system carcinoma</span></li>
+                <li><span class="lvl-chip">L2</span><span>Esophageal squamous cell carcinoma</span></li>
+              </ol>
+            </div>
+            <ul class="pred-list">
+              <li class="pred-item is-hit">
+                <div class="pred-top"><span class="pred-model">Gemma 4 26B (base)</span><span class="tag hit">Full hit</span></div>
+                <q class="pred-quote">Esophageal squamous cell carcinoma</q>
+                <span class="pred-map">→ exact malignant L2 leaf</span>
+              </li>
+              <li class="pred-item is-miss">
+                <div class="pred-top"><span class="pred-model">MedGemma 2 (medical)</span><span class="tag miss">False benign</span></div>
+                <q class="pred-quote">Esophageal varices</q>
+                <span class="pred-map">→ vascular lesion (benign L0 miss)</span>
+              </li>
+            </ul>
+          </div>
         </div>
-        <p class="take">The medical model passes multiple choice, then fails the open question and flips malignancy.</p>
-      </div>
+        <div class="case-foot">The general base model hits L2 cancer; its medically tuned descendant flips the diagnosis to benign.</div>
+      </article>
+
+      <!-- Case 3: Adnexal Ultrasound -->
+      <article class="case-card">
+        <div class="case-head">
+          <h3 class="case-title">3. Over-specific under abstention</h3>
+          <span class="case-mod m-navy">Adnexal Ultrasound</span>
+        </div>
+        <div class="case-body">
+          <figure class="case-media">
+            <button type="button" data-zoom="images/cases/ultrasound.png" data-cap="Adnexal Ultrasound · PMC6561010 (Ovarian epithelial tumor)">
+              <img src="images/cases/ultrasound.png" width="300" height="300" alt="Adnexal ultrasound showing an ovarian mass">
+            </button>
+            <figcaption>PMC6561010</figcaption>
+          </figure>
+          <div class="case-detail">
+            <div class="gold-box">
+              <div class="gold-label">Gold taxonomy path</div>
+              <ol class="gold-steps">
+                <li><span class="lvl-chip">L0</span><span>Ovarian neoplasm</span></li>
+                <li><span class="lvl-chip">L1</span><span>Ovarian epithelial tumor</span></li>
+              </ol>
+            </div>
+            <ul class="pred-list">
+              <li class="pred-item is-near">
+                <div class="pred-top"><span class="pred-model">Gemini 4 Neon</span><span class="tag near">Wrong sib L1</span></div>
+                <q class="pred-quote">Mature cystic teratoma</q>
+                <span class="pred-map">→ ovarian dermoid cyst</span>
+              </li>
+              <li class="pred-item is-near">
+                <div class="pred-top"><span class="pred-model">Gemini 4 Neon (abstain prompt)</span><span class="tag near">Wrong sib L1</span></div>
+                <q class="pred-quote">Dermoid cyst</q>
+                <span class="pred-map">→ still guesses wrong subtype when told to stop early</span>
+              </li>
+              <li class="pred-item is-near">
+                <div class="pred-top"><span class="pred-model">Claude Opus 5.5</span><span class="tag near">Wrong sib L1</span></div>
+                <q class="pred-quote">Mature cystic teratoma (dermoid cyst)</q>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="case-foot">Even when explicitly invited to stop at L0 when unsure, frontier models still guess a wrong subtype.</div>
+      </article>
+
+      <!-- Case 4: Dermoscopy -->
+      <article class="case-card">
+        <div class="case-head">
+          <h3 class="case-title">4. Closed MCQ right vs. Open wrong</h3>
+          <span class="case-mod m-blue">Dermoscopy</span>
+        </div>
+        <div class="case-body">
+          <figure class="case-media">
+            <button type="button" data-zoom="images/cases/dermoscopy.png" data-cap="Dermoscopy · ISIC 2019 (Dermatofibroma)">
+              <img src="images/cases/dermoscopy.png" width="300" height="300" alt="Dermoscopy image of a dermatofibroma">
+            </button>
+            <figcaption>ISIC 2019</figcaption>
+          </figure>
+          <div class="case-detail">
+            <div class="gold-box">
+              <div class="gold-label">Gold taxonomy path</div>
+              <ol class="gold-steps">
+                <li><span class="lvl-chip">L0</span><span>Non-melanocytic lesion</span></li>
+                <li><span class="lvl-chip">L1</span><span>Benign non-melanocytic lesion</span></li>
+                <li><span class="lvl-chip">L2</span><span>Dermatofibroma</span></li>
+              </ol>
+            </div>
+            <ul class="pred-list">
+              <li class="pred-item is-hit">
+                <div class="pred-top"><span class="pred-model">OctoMed-8B (MCQ)</span><span class="tag hit">Closed 3/3</span></div>
+                <q class="pred-quote">A) dermatofibroma</q>
+                <span class="pred-map">→ passes all 3 sibling-only MCQ turns</span>
+              </li>
+              <li class="pred-item is-miss">
+                <div class="pred-top"><span class="pred-model">OctoMed-8B (Open VQA)</span><span class="tag miss">Wrong sib L1</span></div>
+                <q class="pred-quote">Basal Cell Carcinoma</q>
+                <span class="pred-map">→ malignant wrong answer on the same image</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="case-foot">Medical SFT nails guided multiple choice, then fails open VQA and flips benign to malignant.</div>
+      </article>
+    </div>
   </div>
 </section>
 
+<!-- ===================================================================== -->
+<!-- RESULTS: UNIFIED LEADERBOARD + SIDE-BY-SIDE OUTCOME BREAKDOWN         -->
+<!-- ===================================================================== -->
 <section id="leaderboard" class="alt">
   <div class="wrap">
-    <h2>Results</h2>
-    <h3>Leaderboard</h3>
-    <p class="lead">Open-ended answers on 2,231 ladders, unless marked MCQ. All values are percentages.</p>
-    <div class="controls">
-      <div class="control" role="group" aria-label="Model group">
-        <span>Models</span>
-        <button type="button" data-tier="all" aria-pressed="true">All</button>
-        <button type="button" data-tier="frontier" aria-pressed="false">Frontier API</button>
-        <button type="button" data-tier="general" aria-pressed="false">General open-weight</button>
-        <button type="button" data-tier="medical" aria-pressed="false">Medical open-weight</button>
+    <div class="section-head">
+      <span class="section-kicker">20 VLMs · 2,231 Ladders</span>
+      <h2>Results</h2>
+      <p class="section-sub">Accuracy by taxonomic depth paired side-by-side with where every open-ended ladder ends up. Click column headers to sort; hover legend items to isolate an error mode.</p>
+    </div>
+
+    <div class="results-toolbar">
+      <div class="control" role="group" aria-label="Filter models by group">
+        <button type="button" data-tier="all" aria-pressed="true">All (20)</button>
+        <button type="button" data-tier="frontier" aria-pressed="false"><span class="dot frontier"></span>Frontier (6)</button>
+        <button type="button" data-tier="general" aria-pressed="false"><span class="dot general"></span>General open (6)</button>
+        <button type="button" data-tier="medical" aria-pressed="false"><span class="dot medical"></span>Medical open (8)</button>
+      </div>
+      <ul class="legend interactive" id="legend" aria-label="Outcome breakdown legend (hover to highlight)"></ul>
+    </div>
+
+    <div class="board-card">
+      <div class="table-scroll">
+        <table id="board">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" data-key="l0"><button type="button">L0</button></th>
+              <th scope="col" data-key="l1"><button type="button">L1</button></th>
+              <th scope="col" data-key="l2"><button type="button">L2 fine</button></th>
+              <th scope="col" data-key="full" aria-sort="descending"><button type="button">Full open</button></th>
+              <th scope="col" data-key="mcq"><button type="button">Full MCQ</button></th>
+              <th scope="col" data-key="falseBenign" data-low="true"><button type="button">False-benign</button></th>
+              <th scope="col" class="col-outcome">Where each ladder ends up (%)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </div>
-    <div class="table-scroll">
-      <table id="board">
-        <thead>
-          <tr>
-            <th scope="col">Model</th>
-            <th scope="col" data-key="l0"><button type="button">L0 coarse</button></th>
-            <th scope="col" data-key="l1"><button type="button">L1</button></th>
-            <th scope="col" data-key="l2"><button type="button">L2 fine</button></th>
-            <th scope="col" data-key="full" aria-sort="descending"><button type="button">Full ladder</button></th>
-            <th scope="col" data-key="mcq"><button type="button">Full ladder (MCQ)</button></th>
-            <th scope="col" data-key="falseBenign" data-low="true"><button type="button">Cancer called benign ↓</button></th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p class="note">Click a column to sort. L2 is measured on the 978 three-level items. “Cancer called benign” uses 314 confirmed malignant cases; lower is better.</p>
-
-    <h3>Where each ladder ends up</h3>
-    <p class="lead">Share of ladders by outcome. Safe coarse stops are rare; wrong guesses are not.</p>
-    <ul class="legend" id="legend"></ul>
-    <div id="stacks"></div>
+    <p class="note">All values are percentages across 2,231 ladders (L2 on 978 three-level items; False-benign on 314 confirmed malignancies, lower is better). Hover any bar segment for exact shares.</p>
     <div id="tip" class="tip" hidden></div>
   </div>
 </section>
 
+<!-- ===================================================================== -->
+<!-- PROBING: CLEAR 3-STEP DIAGNOSIS OF LATENT VISION VS READOUT           -->
+<!-- ===================================================================== -->
 <section id="probing">
   <div class="wrap">
-    <h2>Pinpointing where perception breaks</h2>
-    <p class="lead center">Did the model never see the difference, or see it and fail to say it? Linear probes check each stage.</p>
-
-    <div class="callouts">
-      <div><strong>+13.8 to +22.6 pp</strong><span>over chance at the vision encoder</span></div>
-      <div><strong>+12.0 to +22.6 pp</strong><span>still there at the final token</span></div>
-      <div><strong>6.2 to 21.4%</strong><span>free-form answers on the same items</span></div>
+    <div class="section-head">
+      <span class="section-kicker">Mechanistic Diagnosis</span>
+      <h2>Why open generation fails: Latent vision vs. readout</h2>
+      <p class="section-sub">When an open-weight model misses a fine subtype, did its vision encoder fail to see it—or did free generation fail to surface it?</p>
     </div>
 
-    <h3>Trace a model through the network</h3>
-    <div class="control" role="group" aria-label="Base and medical model pair" id="pairs"></div>
-    <div class="trace">
-      <div class="card">
-        <h4>What is linearly decodable inside</h4>
-        <ul class="legend" id="trace-legend"></ul>
-        <div id="trace-chart"></div>
+    <!-- At-a-glance 4-stage pipeline takeaway -->
+    <div class="probe-pipeline" aria-label="Summary of visual signal retention through the model">
+      <div class="pp-node stage-ok">
+        <div class="pp-step">1. Vision encoder</div>
+        <div class="pp-name">ViT patch features</div>
+        <div class="pp-val">+13.8 to +22.6 pp</div>
+        <div class="pp-sub">4-shot probe over chance</div>
       </div>
-      <div class="card">
-        <h4>What the model actually says</h4>
-        <p class="note">Zero-shot open answers, L2</p>
-        <div id="said"></div>
+      <div class="pp-conn" aria-hidden="true">→</div>
+      <div class="pp-node stage-ok">
+        <div class="pp-step">2. LLM image tokens</div>
+        <div class="pp-name">Final-layer visual tokens</div>
+        <div class="pp-val">+11.8 to +21.4 pp</div>
+        <div class="pp-sub">signal stays linearly intact</div>
+      </div>
+      <div class="pp-conn" aria-hidden="true">→</div>
+      <div class="pp-node stage-ok">
+        <div class="pp-step">3. Final open token</div>
+        <div class="pp-name">Right before generation</div>
+        <div class="pp-val">+12.0 to +22.6 pp</div>
+        <div class="pp-sub">12/14 models retain ViT lift</div>
+      </div>
+      <div class="pp-conn break" aria-hidden="true"><span>✗</span><span>drops</span></div>
+      <div class="pp-node stage-drop">
+        <div class="pp-step">4. Free open answer</div>
+        <div class="pp-name">Unconstrained decoding</div>
+        <div class="pp-val">6.2 to 21.4%</div>
+        <div class="pp-sub">zero-shot L2 on same 704 items</div>
       </div>
     </div>
-    <p class="note">4-shot probes, 704 items, chance 45.2%. Intervals are about ±5–7 pp. Probes are supervised and answers are zero-shot, so compare them side by side, not by subtraction.</p>
 
-    <h3>Can the model’s own output layer read it out?</h3>
-    <p class="lead">Scoring the sibling names with the model’s own head, no probe training. Beating shuffled images means real visual skill.</p>
-    <ul class="legend" id="native-legend"></ul>
-    <div id="native" class="native"></div>
-    <p class="note">26B models beat shuffled images by about 20 pp; 8B models barely do (+5.8 and +0.5 pp).</p>
+    <!-- Step 1: Interactive Base vs Medical Trajectory Explorer -->
+    <div class="probe-module">
+      <div class="pm-head">
+        <div>
+          <span class="pm-badge">Evidence 1 · Linear Probing</span>
+          <h3>Fine visual distinctions survive to the final token—even when medical tuning hurts open L2</h3>
+          <p>Compare any of the 8 exact Base → Medical pairs across internal 4-shot probe lift (over 45.2% chance, n = 704) next to zero-shot outputs on the exact same items.</p>
+        </div>
+      </div>
 
-    <h3>Which weights did medical training move?</h3>
-    <figure class="small">
-      <a href="images/weights.png"><img src="images/weights.png" loading="lazy" width="1731" height="1300" alt="Mean angular weight change for each base-to-medical pair; frozen components are marked."></a>
-      <figcaption><strong>Figure 5.</strong> Parameter-weighted mean angle between base and medical weight matrices (red: exactly frozen). Exploratory and descriptive: dense 7–8B RL leaves the language-model weights nearly unchanged.</figcaption>
-    </figure>
+      <div class="pair-pills" role="group" aria-label="Select a base-to-medical pair" id="pairs"></div>
+      <div class="pair-story" id="pair-story"></div>
 
-    <details>
-      <summary>How the probes work (Figure 4)</summary>
-      <figure>
-      <a href="images/probing.png"><img src="images/probing.png" loading="lazy" width="2041" height="672" alt="Diagram of the probe sites, and probe lift for three base-to-medical pairs."></a>
-      <figcaption><strong>Figure 4.</strong> Four-shot linear probing at the encoder, image tokens, and final token, next to zero-shot MCQ vision gain. <strong>(a)</strong> Where each probe reads from. <strong>(b)</strong> Three representative base-to-medical pairs.</figcaption>
-    </figure>
-    </details>
+      <div class="trace-grid">
+        <div class="trace-panel">
+          <div class="trace-panel-head">
+            <h4>Internal representation: 4-shot probe lift over chance (+pp)</h4>
+            <ul class="legend" id="trace-legend"></ul>
+          </div>
+          <div id="trace-chart"></div>
+        </div>
+        <div class="trace-panel">
+          <div class="trace-panel-head">
+            <h4>Zero-shot readout (same 704 items)</h4>
+          </div>
+          <div class="output-compare" id="said"></div>
+        </div>
+      </div>
+      <p class="note">4-shot linear probes across 33 L2 sibling groups (n = 704, uniform chance 45.2%, 10 seeds; CIs ~±5–7 pp). Dotted reference: BiomedCLIP ViT (+20.7 pp). Probes are supervised while outputs are zero-shot, so inspect trajectories side by side rather than by subtraction.</p>
+    </div>
+
+    <!-- Step 2: Zero-shot Native Constrained Decoding (Scale Split) -->
+    <div class="probe-module">
+      <div class="pm-head">
+        <div>
+          <span class="pm-badge">Evidence 2 · Zero-Shot LM Head</span>
+          <h3>Scoring sibling names with the unmodified LM head exposes a sharp 26B vs. 8B scale split</h3>
+          <p>With no probe training, we score exact sibling strings via length-normalized log-likelihood and compare against a shuffled-image control to isolate genuine visual skill from text priors.</p>
+        </div>
+        <ul class="legend" id="native-legend"></ul>
+      </div>
+
+      <div class="scale-split" id="native"></div>
+      <p class="note">On 26B backbones, zero-shot constrained decoding beats shuffled images by ~20 pp and rescues 53–56% of probe-solved misses (reversing only 24–26% of hits)—proving real visual skill is blocked by free generation. At 8B, gains over shuffled images nearly vanish (+5.8 and +0.5 pp, ~58% reversals).</p>
+    </div>
+
+    <!-- Step 3: Weight Shifts + 3 Recipe Takeaways -->
+    <div class="probe-module">
+      <div class="pm-head">
+        <div>
+          <span class="pm-badge">Evidence 3 · Weight Shifts by Recipe</span>
+          <h3>Medical training recipes diverge at distinct links in the pipeline</h3>
+          <p>Pairing probing trajectories with parameter-weighted angular shifts between base and medical weights explains why different recipes stall differently.</p>
+        </div>
+      </div>
+
+      <div class="weights-split">
+        <figure class="fig-frame">
+          <img src="images/weights.png" loading="lazy" width="1731" height="1300" alt="Heatmap of mean angular weight shift between base and medical checkpoints across ViT, projector, LLM, and head." data-zoom="images/weights.png" data-cap="Figure 5. Parameter-weighted mean angular shift across 2D weight matrices (red outline: exactly frozen 0°).">
+          <figcaption><strong>Figure 5.</strong> Mean angular weight shift (red: frozen 0°). Click to zoom.</figcaption>
+        </figure>
+        <div class="recipe-cards">
+          <div class="recipe-card">
+            <h4>Encoder swap vs. backbone upgrade (MedGemma 1 vs. 2)</h4>
+            <p>MedGemma 1 swaps in MedSigLIP (ViT moves <strong>63.5°</strong>), boosting ViT (+8.8 pp) and final-token probes (+4.8 pp) yet dropping <strong>−4.7 pp</strong> on open L2 due to verbose off-taxonomy phrasing. MedGemma 2 freezes Gemma 4’s ViT (<strong>0°</strong>) and wins via a stronger decoder.</p>
+          </div>
+          <div class="recipe-card rc-teal">
+            <h4>Full-stack SFT vs. MCQ-heavy SFT (Lingshu vs. OctoMed)</h4>
+            <p>Full-stack SFT on Lingshu-32B moves every block modestly (1.1–2.9°), lifting LLM probes (+8.8–9.6 pp), MCQ vision gain (+4.7 pp), and open L2 (<strong>+3.2 pp</strong>). OctoMed-7B/8B concentrate gains on public CXR MCQ while losing sharply on PMC panels.</p>
+          </div>
+          <div class="recipe-card rc-amber">
+            <h4>Dense RL vs. MoE RL (QoQ / MediX-8B vs. MediX-30B)</h4>
+            <p>Dense 7–8B RL leaves LLM weights virtually untouched (<strong>0.06–0.07°</strong>). MoE RL on MediX-R1-30B updates all 96 experts (1.3°), lifting closed-format probes (+3.3 pp) while degrading final-token open readout (<strong>−6.6 pp</strong>) and open L2 (−3.4 pp).</p>
+          </div>
+        </div>
+      </div>
+
+      <details class="fig-details">
+        <summary>View full paper diagram: How internal probes and zero-shot readout are extracted (Figure 4)</summary>
+        <figure class="fig-frame">
+          <img src="images/probing.png" loading="lazy" width="2041" height="672" alt="Diagram of the probe extraction sites and representative pair trajectories." data-zoom="images/probing.png" data-cap="Figure 4. Four-shot linear probing at encoder, image tokens, and final open token next to zero-shot MCQ vision gain.">
+          <figcaption><strong>Figure 4.</strong> (a) Probe extraction sites vs. zero-shot readout. (b) Three representative Base → Medical trajectories.</figcaption>
+        </figure>
+      </details>
+    </div>
   </div>
 </section>
 
+<!-- ===================================================================== -->
+<!-- FINDINGS: HIGH-SIGNAL TAKEAWAY MODULES                                -->
+<!-- ===================================================================== -->
 <section id="findings" class="alt">
   <div class="wrap">
-    <h2>Findings</h2>
+    <div class="section-head">
+      <span class="section-kicker">Key Takeaways</span>
+      <h2>Findings</h2>
+      <p class="section-sub">Two core empirical findings from evaluating 20 VLMs across 51 diagnostic hierarchies—and what they mean for building safer medical models.</p>
+    </div>
 
-    <h3>1. Scaling solves coarse routing, not fine discrimination</h3>
-    <p>The strongest model, Claude Opus 5.6, falls from 72.6% at L0 to 47.9% at L2. Open-weight models fall from 34.1–53.7% to 7.5–20.3%. When visual evidence runs out, models rarely stop at a correct parent class: 80–98% of misses after L0 are wrong-sibling guesses.</p>
-    <figure>
-      <a href="images/breakdown.png"><img src="images/breakdown.png" loading="lazy" width="1534" height="816" alt="Charts of where fine-grained confusions concentrate and how oncology errors split between false-benign and false-malignant."></a>
-      <figcaption>Where errors concentrate, and the clinical asymmetry of oncology mistakes.</figcaption>
-    </figure>
+    <!-- Finding 1 -->
+    <article class="finding-card">
+      <div class="finding-head">
+        <span class="finding-num">Finding 01</span>
+        <h3>Scaling solves coarse routing—fine perception stays fragile and over-specific</h3>
+      </div>
 
-    <h3>2. Medical post-training shifts accuracy toward multiple choice</h3>
-    <p>Across eight exact base-to-medical pairs, only Lingshu-32B significantly improves fine open accuracy and three significantly regress. All eight move relative accuracy toward guided MCQ (pooled +3.06 pp, 95% CI +2.18 to +3.91).</p>
-    <figure>
-      <a href="images/patterns.png"><img src="images/patterns.png" loading="lazy" width="1606" height="759" alt="Open versus closed accuracy across models, and fine-grained accuracy changes from base to medical models."></a>
-      <figcaption><strong>(a)</strong> Seven of eight medical models fall below the open-vs-closed trend of non-medical models. <strong>(b)</strong> Base-to-medical changes on L2.</figcaption>
-    </figure>
+      <div class="stat-strip">
+        <div class="stat-pill">
+          <strong>72.6% → 47.9%</strong>
+          <span>Best frontier drop from L0 coarse to L2 fine (Claude Opus 5.6)</span>
+        </div>
+        <div class="stat-pill amber">
+          <strong>80–98%</strong>
+          <span>Post-L0 misses that are confident wrong-sibling guesses instead of safe stops</span>
+        </div>
+        <div class="stat-pill warn">
+          <strong>22–31%</strong>
+          <span>Confirmed cancers called benign by frontier VLMs (43% avg. open-weight)</span>
+        </div>
+      </div>
 
+      <div class="finding-charts" id="finding-breakdown">
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <div>
+              <h4>(a) Perceptual cliffs across task archetypes</h4>
+              <p>Open VQA drop from coarse L0 (○) to full leaf (●) with closed Leaf VG</p>
+            </div>
+            <div class="mini-toggle" role="group" aria-label="Filter archetype tiers" id="arch-toggle">
+              <button type="button" data-arch="both" aria-pressed="true">Both</button>
+              <button type="button" data-arch="frontier" aria-pressed="false">Frontier</button>
+              <button type="button" data-arch="open" aria-pressed="false">Open-wt</button>
+            </div>
+          </div>
+          <div id="chart-archetypes"></div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <div>
+              <h4>(b) Clinical cost on confirmed malignancies</h4>
+              <p>Open-VQA outcomes on 314 confirmed cancers (hover legend to isolate)</p>
+            </div>
+            <div class="mini-toggle" role="group" aria-label="Oncology model scope" id="onco-toggle">
+              <button type="button" data-onco="key" aria-pressed="true">Key (8)</button>
+              <button type="button" data-onco="all" aria-pressed="false">All 20</button>
+            </div>
+          </div>
+          <ul class="legend interactive chart-legend" id="onco-legend"></ul>
+          <div id="chart-oncology"></div>
+        </div>
+      </div>
+
+      <ul class="finding-points three-col">
+        <li>
+          <b>Systematic visual traps, not random noise</b>
+          On multi-sibling sets (k ≥ 3), independent frontier families (Opus 5.6 &amp; Gemini 4 Neon) pick the exact same wrong sibling <strong>79.6%</strong> of the time vs. 66.8% chance (p &lt; 0.0001).
+        </li>
+        <li>
+          <b>Not a prompting artifact</b>
+          Explicitly asking models to stop coarsely when unsure raises frontier safe stops to only 11–14% (at a 6–8 pt drop in full hits) and barely moves 26B open models (5–6%).
+        </li>
+        <li>
+          <b>High-stakes clinical asymmetry</b>
+          Medical tuning does not reliably reduce false-benign cancer misses: MedGemma 2 worsens false-benign calls by <strong>+12.7 pp</strong> over its Gemma 4 base.
+        </li>
+      </ul>
+    </article>
+
+    <!-- Finding 2 -->
+    <article class="finding-card">
+      <div class="finding-head">
+        <span class="finding-num">Finding 02</span>
+        <h3>Medical post-training shifts accuracy toward multiple choice, not fine open recognition</h3>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-pill amber">
+          <strong>8 / 8 models</strong>
+          <span>Shift relative accuracy toward guided MCQ (pooled +3.06 pp DiD)</span>
+        </div>
+        <div class="stat-pill warn">
+          <strong>1 / 8 gain · 3 / 8 drop</strong>
+          <span>Only Lingshu-32B significantly beats its base on open L2 (+3.2 pp)</span>
+        </div>
+        <div class="stat-pill">
+          <strong>Flat across 654× data</strong>
+          <span>No corpus-scale benefit from 51K to 33.6M samples (open L2 p = 0.79)</span>
+        </div>
+      </div>
+
+      <div class="finding-charts" id="finding-patterns">
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <div>
+              <h4>(a) Format shift (paired DiD: +3.06 pp, 8/8 &gt; 0)</h4>
+              <p>Closed MCQ vs. Open VQA full-ladder accuracy across 20 VLMs (hover any medical pair)</p>
+            </div>
+          </div>
+          <ul class="legend chart-legend" id="scatter-legend"></ul>
+          <div id="chart-scatter"></div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <div>
+              <h4>(b) Exact Base → Medical L2 deltas (n = 978)</h4>
+              <p>Closed L2 vision gain vs. Open L2 accuracy change (linked to Panel a on hover)</p>
+            </div>
+          </div>
+          <ul class="legend chart-legend" id="delta-legend"></ul>
+          <div id="chart-deltas"></div>
+        </div>
+      </div>
+
+      <ul class="finding-points three-col">
+        <li>
+          <b>Guided MCQ hides open-ended fragility</b>
+          7 of 8 medical checkpoints sit below the non-medical open-vs-closed regression line (R² = 0.990), and all 8 show positive Relative Format-Change DiD (95% CI +2.18 to +3.91 pp).
+        </li>
+        <li>
+          <b>General backbones outweigh medical checkpoints</b>
+          Upgrading the general base (Qwen2.5-7B → Qwen3-8B → Gemma 4 26B) adds <strong>+11.9 pts</strong> open (+12.4 L2) and +13.8 pts closed, beating every matched medical model.
+        </li>
+        <li>
+          <b>Real visual gaps, not synonym mismatches</b>
+          69–86% of open misses also fail sibling-only MCQ, confirming genuine visual limits—yet open-only errors still outnumber closed-only errors by 1.7–4.2×.
+        </li>
+      </ul>
+    </article>
+
+    <!-- Actionable Synthesis Banner -->
+    <div class="implications">
+      <h3>What closing the fine-perception gap requires</h3>
+      <div class="imp-grid">
+        <div class="imp-item">
+          <strong>1. Train for open-ended readout</strong>
+          <p>In 26B+ backbones, fine visual features already reach the final token. Post-training needs free-form visual supervision rather than larger MCQ corpora.</p>
+        </div>
+        <div class="imp-item">
+          <strong>2. Calibrate hierarchical abstention</strong>
+          <p>Reward valid coarse stops when visual evidence runs out instead of forcing guesses that turn uncertain lesions into false-benign misses.</p>
+        </div>
+        <div class="imp-item">
+          <strong>3. Audit with tree-aware open grading</strong>
+          <p>Pair single-turn open VQA with sibling-only MCQ and gold-blind tree judges like BioMed-Jev to separate perception from format shortcuts.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -268,7 +915,7 @@
   <div class="wrap narrow">
     <div class="bib-head">
       <h2>BibTeX</h2>
-      <button type="button" class="button" id="copy">Copy</button>
+      <button type="button" class="button secondary" id="copy">Copy</button>
     </div>
 <pre id="bib">@misc{dcunha2026biomedtaxonomy,
   title  = {BioMedTaxonomy: Localizing Visual Perception Errors
@@ -282,11 +929,20 @@
 </main>
 
 <footer>
-  <div class="wrap">Stanford University · Built for <a href="https://pages.github.com/">GitHub Pages</a></div>
+  <div class="wrap">Stanford University · BioMedTaxonomy Project Page</div>
 </footer>
+
+<!-- Click-to-zoom lightbox for clinical cases and figures -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged image preview">
+  <div class="lightbox-inner">
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+</div>
 
 <script src="js/data.js"></script>
 <script src="js/probe.js"></script>
+<script src="js/findings.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
