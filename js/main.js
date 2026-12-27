@@ -462,52 +462,66 @@ caseDeck.addEventListener('mouseleave', () => {
 });
 
 // =========================================================================
-// 3. INTERACTIVE FIG 4A SCHEMATIC + PROBING EXPLORER + WEIGHT MATRIX
+// 3. INTERACTIVE FIG 4A SVG DIAGRAM + SYNCED PROBE GRAPH & WEIGHT MATRIX
 // =========================================================================
-const STAGE_BY_ID = Object.fromEntries(PROBE_STAGES.map(s => [s.id, s]));
-const psNote = document.querySelector('#ps-note');
+const STAGE_SUBS = {
+  vit:  'mean patch vector · +18 pp avg over 45% chance',
+  img:  'mean img vector · +17 pp avg over 45% chance',
+  last: 'last-token vector · +18 pp avg over 45% chance',
+  head: 'normal output (no probe) · 12% open L2 avg',
+};
+const psBarProbe = document.querySelector('#ps-bar-probe');
+const psBarZero = document.querySelector('#ps-bar-zero');
+const psBarProbeSub = document.querySelector('#ps-bar-probe-sub');
 
 function selectProbeStage(id) {
-  const st = STAGE_BY_ID[id];
-  if (!st) return;
-  document.querySelectorAll('#probe-schem .ps-stage').forEach(btn => {
-    btn.setAttribute('aria-pressed', btn.dataset.stage === id);
+  document.querySelectorAll('#probe-schem .svg-stage').forEach(el => {
+    el.classList.toggle('is-active', el.dataset.stage === id);
   });
-  psNote.innerHTML = `<b>Stage ${st.num} (${st.title}):</b> ${st.detail}`;
+  document.querySelectorAll('#probe-schem .st-arrow').forEach(el => {
+    el.classList.toggle('is-active', el.dataset.arrow === id);
+  });
+  const isHead = id === 'head';
+  psBarProbe.setAttribute('stroke-width', isHead ? '1.2' : '2.2');
+  psBarZero.setAttribute('stroke-width', isHead ? '2.4' : '1.4');
+  if (!isHead && STAGE_SUBS[id]) psBarProbeSub.textContent = STAGE_SUBS[id];
 }
-document.querySelectorAll('#probe-schem .ps-stage').forEach(btn => {
-  btn.addEventListener('click', () => selectProbeStage(btn.dataset.stage));
-  btn.addEventListener('mouseenter', () => selectProbeStage(btn.dataset.stage));
+document.querySelectorAll('#probe-schem .svg-stage').forEach(el => {
+  const act = () => selectProbeStage(el.dataset.stage);
+  el.addEventListener('click', act);
+  el.addEventListener('mouseenter', act);
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); }
+  });
 });
 
 const BASE_COLOR = '#3b82b6';
 const MED_COLOR = '#d48024';
 const makeLegend = items => items.map(([label, color]) => `<li><i style="background:${color}"></i>${label}</li>`).join('');
+let activePairIdx = 0;
 
 function showPair(index) {
+  activePairIdx = index;
   const pair = PAIRS[index];
   const { base, med } = pair;
   const series = [[base, BASE_COLOR], [med, MED_COLOR]];
 
-  document.querySelector('#pair-story').innerHTML =
-    `<b>${base.name} → ${med.name}</b> (${pair.recipe}): ${pair.story}`;
-
-  const xs = [86, 246, 406];
-  const y = lift => 228 - (lift / 26) * 194;
+  const xs = [76, 232, 388];
+  const y = lift => 210 - (lift / 26) * 180;
   const clipLift = BIOMEDCLIP_L2 - CHANCE_L2; // +21 pp
 
-  let svg = '<svg viewBox="0 0 560 264" role="img" aria-label="4-shot linear probe lift over chance across stages">';
+  let svg = '<svg viewBox="0 0 536 244" role="img" aria-label="4-shot linear probe lift over chance across stages">';
   for (const v of [0, 10, 20]) {
-    svg += `<line x1="46" x2="446" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3"' : ''}/>` +
-      `<text x="38" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : '+' + v}</text>`;
+    svg += `<line x1="42" x2="424" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3"' : ''}/>` +
+      `<text x="34" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : '+' + v}</text>`;
   }
-  svg += `<text x="454" y="${y(0) + 4}" text-anchor="start" font-size="10.5">chance (45%)</text>`;
-  svg += `<line x1="46" x2="446" y1="${y(clipLift)}" y2="${y(clipLift)}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 4"/>` +
-    `<text x="454" y="${y(clipLift) - 1}" text-anchor="start" font-size="10.5" font-weight="600">BiomedCLIP</text>` +
-    `<text x="454" y="${y(clipLift) + 12}" text-anchor="start" font-size="10">ViT (+${Math.round(clipLift)} pp)</text>`;
+  svg += `<text x="432" y="${y(0) + 4}" text-anchor="start" font-size="10.5">chance (45%)</text>`;
+  svg += `<line x1="42" x2="424" y1="${y(clipLift)}" y2="${y(clipLift)}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 4"/>` +
+    `<text x="432" y="${y(clipLift) - 1}" text-anchor="start" font-size="10.5" font-weight="600">BiomedCLIP</text>` +
+    `<text x="432" y="${y(clipLift) + 12}" text-anchor="start" font-size="10">ViT (+${Math.round(clipLift)} pp)</text>`;
 
-  ['1. Vision encoder', '2. Image tokens', '3. Final token'].forEach((label, i) => {
-    svg += `<text x="${xs[i]}" y="254" text-anchor="middle">${label}</text>`;
+  ['1. ViT', '2. Img tokens', '3. Final token'].forEach((label, i) => {
+    svg += `<text x="${xs[i]}" y="234" text-anchor="middle">${label}</text>`;
   });
 
   series.forEach(([m, color], s) => {
@@ -521,8 +535,8 @@ function showPair(index) {
     lifts.forEach((v, i) => {
       const diff = v - otherLifts[i];
       const above = diff > 0 || (diff === 0 && s === 1);
-      const dy = Math.abs(diff) < 1.5 ? (above ? -13 : 21) : (above ? -11 : 19);
-      svg += `<circle cx="${xs[i]}" cy="${y(v).toFixed(1)}" r="5.2" fill="${color}" stroke="#fff" stroke-width="2"/>` +
+      const dy = Math.abs(diff) < 1.5 ? (above ? -13 : 20) : (above ? -11 : 19);
+      svg += `<circle cx="${xs[i]}" cy="${y(v).toFixed(1)}" r="5" fill="${color}" stroke="#fff" stroke-width="2"/>` +
         `<text class="val" x="${xs[i]}" y="${(y(v) + dy).toFixed(1)}" text-anchor="middle">+${Math.round(v)}</text>`;
     });
   });
@@ -542,84 +556,35 @@ function showPair(index) {
 
   document.querySelector('#said').innerHTML =
     barBlock(
-      'Zero-shot MCQ vision gain (IMG − TXT)',
+      'Zero-shot MCQ VG',
       [[base.name, base.vg, BASE_COLOR], [med.name, med.vg, MED_COLOR]],
       15,
       v => `${v >= 0 ? '+' : ''}${Math.round(v)} pp`
     ) +
     barBlock(
-      'Zero-shot free-form Open L2',
+      'Zero-shot Open L2',
       [[base.name, base.open, BASE_COLOR], [med.name, med.open, MED_COLOR]],
       30,
       v => `${Math.round(v)}%`
     );
 
   document.querySelectorAll('#pairs button').forEach((b, i) => {
-    b.setAttribute('aria-pressed', i === index);
+    b.setAttribute('aria-selected', i === index);
+  });
+  // Sync highlight in weight matrix
+  document.querySelectorAll('.wm-row').forEach(row => {
+    row.classList.toggle('is-selected', row.dataset.row === pair.id);
   });
 }
 
 document.querySelector('#pairs').innerHTML = PAIRS.map((p, i) =>
-  `<button type="button" class="pair-pill" data-pair="${i}" aria-pressed="${i === 0}">` +
-  `<span>${p.short}</span><small>${p.recipe}</small></button>`).join('');
+  `<button type="button" class="pair-pill" role="tab" data-pair="${i}" aria-selected="${i === 0}">${p.short}</button>`).join('');
 document.querySelectorAll('#pairs button').forEach(b => {
   b.addEventListener('click', () => showPair(Number(b.dataset.pair)));
 });
 
 // =========================================================================
-// 4. ZERO-SHOT CONSTRAINED DECODING: 26B vs 8B SCALE SPLIT
-// =========================================================================
-const NATIVE_STEPS = [
-  ['free', 'Free generation', '#94a3b8'],
-  ['shuffled', 'Shuffled image', '#cbd5e1'],
-  ['native', 'Real image (LM head)', '#1b4965'],
-  ['probe', '4-shot probe', '#2d8a7b'],
-];
-document.querySelector('#native-legend').innerHTML = makeLegend(NATIVE_STEPS.map(([, l, c]) => [l, c]));
-
-function renderNativeGroup(title, subtitle, chipText, isLarge, models) {
-  return `<div class="scale-group ${isLarge ? 'is-large' : 'is-small'}">` +
-    `<div class="scale-group-head">` +
-    `<div><h4>${title}</h4><p>${subtitle}</p></div>` +
-    `<span class="delta-chip ${isLarge ? 'good' : 'weak'}">${chipText}</span>` +
-    `</div>` +
-    models.map(m => {
-      const visualGain = Math.round(m.native - m.shuffled);
-      return `<div class="native-model">` +
-        `<div class="nm-head">` +
-        `<span class="nm-name">${m.name}</span>` +
-        `<span class="nm-meta">vs. shuf: <b>+${visualGain} pp</b> · Rescue ${Math.round(m.rescue)}%</span>` +
-        `</div>` +
-        `<div class="nm-bars">` +
-        NATIVE_STEPS.map(([key, label, color]) =>
-          `<div class="nm-bar-row">` +
-          `<span>${label}</span>` +
-          `<div class="nm-track"><i style="width:${(m[key] / 70) * 100}%;background:${color}"></i></div>` +
-          `<span class="nm-val">${Math.round(m[key])}%</span>` +
-          `</div>`).join('') +
-        `</div></div>`;
-    }).join('') +
-    `</div>`;
-}
-
-document.querySelector('#native').innerHTML =
-  renderNativeGroup(
-    'Larger backbones (26B)',
-    'Visual skill blocked by free generation',
-    '+20 pp avg vs. shuffled',
-    true,
-    NATIVE.filter(m => m.scale === 'large')
-  ) +
-  renderNativeGroup(
-    'Smaller backbones (8B)',
-    'Mostly text priors & space restriction',
-    '+3 pp avg vs. shuffled',
-    false,
-    NATIVE.filter(m => m.scale === 'small')
-  );
-
-// =========================================================================
-// 4B. INTERACTIVE WEIGHT-SHIFT MATRIX (FIGURE 5)
+// 4. INTERACTIVE WEIGHT-SHIFT MATRIX (SYNCED WITH PROBE TABS)
 // =========================================================================
 const WM_COLS = ['ViT', 'Proj', 'LLM', 'Head'];
 function angleColor(deg) {
@@ -646,7 +611,6 @@ function fmtAngle(deg, isFrozen) {
 }
 
 function renderWeightMatrix() {
-  const wmNote = document.querySelector('#matrix-note');
   const html = `<div class="wm-grid"><span></span>` +
     WM_COLS.map(c => `<div class="wm-hdr">${c}</div>`).join('') +
     WEIGHT_MATRIX.map(r => {
@@ -654,69 +618,28 @@ function renderWeightMatrix() {
         const frozen = r.frozen[idx];
         const txt = fmtAngle(v, frozen);
         const { bg, fg } = angleColor(v);
-        const tipTxt = `${r.name} · ${WM_COLS[idx]}: ${frozen ? 'Frozen (0°)' : txt + ' mean angular shift'}`;
-        return `<div class="wm-cell${frozen ? ' is-frozen' : ''}" data-row="${r.id}" data-group="${r.group}" ` +
+        const tipTxt = `${r.name} · ${WM_COLS[idx]}: ${frozen ? 'Frozen (0°)' : txt + ' shift'}`;
+        return `<div class="wm-cell${frozen ? ' is-frozen' : ''}" data-row="${r.id}" ` +
           `data-tip="${tipTxt}" style="background:${bg};color:${fg}" tabindex="0">${txt}</div>`;
       }).join('');
-      return `<div class="wm-row" data-row="${r.id}" data-group="${r.group}">` +
-        `<div class="wm-label" data-row="${r.id}" data-group="${r.group}">${r.name}</div>${cells}</div>` +
+      return `<div class="wm-row" data-row="${r.id}">` +
+        `<div class="wm-label" data-row="${r.id}">${r.name}</div>${cells}</div>` +
         (r.sepAfter ? '<div class="wm-sep"></div>' : '');
     }).join('') + `</div>`;
 
   const wmEl = document.querySelector('#weight-matrix');
   wmEl.innerHTML = html;
 
-  const setGroupHighlight = (group, rowId) => {
-    document.querySelectorAll('.wm-row').forEach(row => {
-      if (!group && !rowId) {
-        row.classList.remove('is-dim', 'is-hi');
-      } else {
-        const hit = rowId ? row.dataset.row === rowId : row.dataset.group === group;
-        row.classList.toggle('is-dim', !hit);
-        row.classList.toggle('is-hi', hit);
-      }
-    });
-    document.querySelectorAll('#recipe-cards .recipe-card').forEach(card => {
-      if (!group) {
-        card.classList.remove('is-dim', 'is-hi');
-      } else {
-        const hit = card.dataset.group === group;
-        card.classList.toggle('is-dim', !hit);
-        card.classList.toggle('is-hi', hit);
-      }
-    });
-  };
-
-  const rowMap = Object.fromEntries(WEIGHT_MATRIX.map(r => [r.id, r]));
-  wmEl.addEventListener('mouseover', e => {
-    const cell = e.target.closest('[data-row]');
-    if (!cell) return;
-    const r = rowMap[cell.dataset.row];
-    setGroupHighlight(r.group, r.id);
-    wmNote.innerHTML = `<b>${r.name}:</b> ${r.note}`;
-  });
   wmEl.addEventListener('mousemove', e => {
     const cell = e.target.closest('.wm-cell[data-tip]');
     if (cell) showTip(cell, e.clientX, e.clientY); else tip.hidden = true;
   });
-  wmEl.addEventListener('mouseleave', () => {
-    setGroupHighlight(null, null);
-    tip.hidden = true;
-  });
+  wmEl.addEventListener('mouseleave', () => { tip.hidden = true; });
   wmEl.addEventListener('click', e => {
     const cell = e.target.closest('[data-row]');
     if (!cell) return;
     const idx = PAIRS.findIndex(p => p.id === cell.dataset.row);
     if (idx >= 0) showPair(idx);
-  });
-
-  document.querySelectorAll('#recipe-cards .recipe-card').forEach(card => {
-    card.addEventListener('mouseenter', () => {
-      setGroupHighlight(card.dataset.group, null);
-      const names = WEIGHT_MATRIX.filter(r => r.group === card.dataset.group).map(r => r.name).join(', ');
-      wmNote.innerHTML = `<b>Highlighted:</b> ${names}`;
-    });
-    card.addEventListener('mouseleave', () => setGroupHighlight(null, null));
   });
 }
 
@@ -1081,8 +1004,8 @@ copyBtn.addEventListener('click', async () => {
 // Initialize
 renderBoard();
 selectProbeStage('vit');
-showPair(0);
 renderWeightMatrix();
+showPair(0);
 playStagedReveal();
 showCase(0);
 startCaseCycle();
