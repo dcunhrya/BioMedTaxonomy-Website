@@ -827,7 +827,7 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- FINDINGS: VISUAL 1-MINUTE SKIM                                        -->
+<!-- FINDINGS: 2-TAB SWITCHER + COMPACT CONCLUSION                         -->
 <!-- ===================================================================== -->
 <section id="findings" class="alt">
   <div class="wrap">
@@ -836,10 +836,20 @@
       <h2>Findings</h2>
     </div>
 
+    <div class="seg-tabs" role="tablist" aria-label="Findings">
+      <button type="button" class="seg-tab" role="tab" id="ftab-1" aria-controls="fpanel-1" aria-selected="true">
+        <span class="seg-tab-num">01</span>
+        <span class="seg-tab-body"><b>Perceptual cliffs &amp; missed cancers</b><small>73% → 48% drop · 25% frontier false-benign</small></span>
+      </button>
+      <button type="button" class="seg-tab" role="tab" id="ftab-2" aria-controls="fpanel-2" aria-selected="false">
+        <span class="seg-tab-num">02</span>
+        <span class="seg-tab-body"><b>Medical tuning &amp; MCQ format shift</b><small>8 / 8 shift to MCQ · only 1 / 8 improves open L2</small></span>
+      </button>
+    </div>
+
     <!-- Finding 1 -->
-    <article class="finding-card">
+    <article class="finding-card finding-panel" role="tabpanel" id="fpanel-1" aria-labelledby="ftab-1">
       <div class="finding-head">
-        <span class="finding-num">Finding 01</span>
         <h3>Scaling fixes coarse routing—fine perception stays fragile &amp; over-specific</h3>
       </div>
 
@@ -898,9 +908,8 @@
     </article>
 
     <!-- Finding 2 -->
-    <article class="finding-card">
+    <article class="finding-card finding-panel" role="tabpanel" id="fpanel-2" aria-labelledby="ftab-2" hidden>
       <div class="finding-head">
-        <span class="finding-num">Finding 02</span>
         <h3>Medical post-training shifts accuracy toward MCQ, not fine open perception</h3>
       </div>
 
@@ -950,8 +959,9 @@
       </ul>
     </article>
 
-    <!-- Compact Closing Takeaway Bar -->
+    <!-- Compact Closing Conclusion Bar -->
     <div class="implications compact">
+      <div class="imp-kicker">Conclusion · Closing the gap</div>
       <div class="imp-grid">
         <div class="imp-item">
           <strong>1. Train for open readout</strong>

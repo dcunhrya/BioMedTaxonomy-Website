@@ -1297,26 +1297,58 @@ table#board {
 .recipe-card p { margin: 0; font-size: .81rem; color: var(--ink-soft); line-height: 1.45; }
 
 /* =========================================================================
-   FINDINGS: SCANNABLE TAKEAWAY MODULES
+   FINDINGS: 2-TAB SWITCHER + SCANNABLE TAKEAWAY MODULES
    ========================================================================= */
+.seg-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .65rem;
+  margin-bottom: 1rem;
+}
+.seg-tab {
+  display: flex; align-items: center; gap: .75rem;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: .72rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: border-color .18s, background .18s, box-shadow .18s, transform .12s;
+}
+.seg-tab:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.seg-tab[aria-selected="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.seg-tab-num {
+  font: 700 .78rem/1 "JetBrains Mono", monospace;
+  padding: .34rem .48rem; border-radius: 7px;
+  background: var(--navy-tint); color: var(--navy);
+  flex: none;
+}
+.seg-tab[aria-selected="true"] .seg-tab-num { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.seg-tab-body b { display: block; font-size: .92rem; line-height: 1.25; color: var(--ink); }
+.seg-tab-body small { display: block; font-size: .76rem; color: var(--muted); margin-top: .12rem; }
+.seg-tab[aria-selected="true"] .seg-tab-body b { color: #fff; }
+.seg-tab[aria-selected="true"] .seg-tab-body small { color: rgba(255, 255, 255, 0.8); }
+
+.finding-panel { animation: paneFade .28s ease-out; }
 .finding-card {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 1.45rem 1.6rem;
+  padding: 1.35rem 1.5rem;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.15rem;
 }
 .finding-head {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem;
-  margin-bottom: .9rem;
+  margin-bottom: .85rem;
 }
-.finding-num {
-  font: 700 .72rem/1 "JetBrains Mono", monospace;
-  color: var(--navy); background: var(--navy-tint);
-  padding: .26rem .58rem; border-radius: 999px;
-}
-.finding-head h3 { font-size: 1.25rem; margin: .35rem 0 0; width: 100%; }
+.finding-head h3 { font-size: 1.15rem; margin: 0; width: 100%; }
 
 .stat-strip {
   display: grid;
@@ -1449,6 +1481,12 @@ table#board {
   padding: 1rem 1.2rem;
   box-shadow: var(--shadow-md);
 }
+.imp-kicker {
+  font: 700 .7rem/1 "JetBrains Mono", monospace;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: .6rem;
+}
 .imp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
 .imp-item {
   background: rgba(255, 255, 255, 0.1);
@@ -1511,7 +1549,7 @@ footer {
 }
 
 @media (max-width: 860px) {
-  .scale-split, .trace-grid, .pillars, .imp-grid, .finding-chips { grid-template-columns: 1fr; }
+  .scale-split, .trace-grid, .pillars, .imp-grid, .finding-chips, .seg-tabs { grid-template-columns: 1fr; }
   .probe-schem { grid-template-columns: 1fr; gap: .5rem; }
   .ps-arr { transform: rotate(90deg); }
   .ps-arr.is-drop { transform: none; }

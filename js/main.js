@@ -1021,6 +1021,18 @@ function renderPatterns() {
   patternsWrap.addEventListener('mouseleave', () => highlightPair(null));
 }
 
+// 2-tab switcher for Findings
+const findingTabs = [...document.querySelectorAll('.seg-tab[role="tab"]')];
+findingTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    findingTabs.forEach(t => {
+      const active = t === tab;
+      t.setAttribute('aria-selected', active);
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+    });
+  });
+});
+
 // Unified floating tooltip for all Findings charts
 const findingsSection = document.querySelector('#findings');
 findingsSection.addEventListener('mousemove', e => {
