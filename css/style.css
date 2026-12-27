@@ -939,31 +939,35 @@ table#board {
 /* =========================================================================
    PROBING: INTERACTIVE FIG 4A SCHEMATIC + RESULTS + INTERACTIVE WEIGHT MATRIX
    ========================================================================= */
+.probe-schem-wrap {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: .9rem 1.05rem .8rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: .9rem;
+}
 .probe-schem {
   display: grid;
-  grid-template-columns: 96px 22px 1fr 22px 2.15fr 26px 1.05fr;
+  grid-template-columns: 98px 20px 1fr 20px 2.15fr 24px 1.02fr;
   align-items: center;
   gap: 0;
 }
-.ps-col.ps-input { display: flex; flex-direction: column; align-items: center; gap: .45rem; }
-.ps-img-box {
-  display: flex; flex-direction: column; align-items: center; gap: .22rem;
-  font-size: .72rem; font-weight: 600; color: var(--muted);
-}
+.ps-col.ps-input { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
 .ps-img-box img {
-  width: 60px; height: 60px; border-radius: 8px; object-fit: cover;
+  display: block; width: 52px; height: 52px; border-radius: 7px; object-fit: cover;
   border: 1px solid var(--line-strong);
 }
 .ps-clip {
   border: 1px dashed var(--line-strong);
-  border-radius: 7px;
-  padding: .24rem .45rem;
+  border-radius: 6px;
+  padding: .2rem .35rem;
   text-align: center;
   background: var(--surface);
-  width: 100%;
+  font-size: .65rem; color: var(--muted);
+  white-space: nowrap;
 }
-.ps-clip small { display: block; font-size: .64rem; color: var(--muted); line-height: 1.2; }
-.ps-clip b { font-size: .74rem; color: var(--ink); }
+.ps-clip b { color: var(--ink); }
 
 .ps-arr { text-align: center; color: #94a3b8; font-weight: 700; font-size: .95rem; }
 .ps-arr.is-drop span {
@@ -989,11 +993,11 @@ table#board {
 
 .ps-stage {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; gap: .22rem;
+  display: flex; flex-direction: column; align-items: center; gap: .14rem;
   background: var(--white);
   border: 1.5px solid var(--line-strong);
   border-radius: 10px;
-  padding: .62rem .55rem;
+  padding: .48rem .45rem;
   cursor: pointer;
   font: inherit;
   text-align: center;
@@ -1030,39 +1034,20 @@ table#board {
 .ps-stage.is-head .ps-num { background: var(--amber); }
 
 .ps-title { font: 700 .82rem/1.2 "Plus Jakarta Sans", sans-serif; color: var(--ink); }
-.ps-icon { width: 32px; height: 32px; margin: .1rem 0; }
-.ps-icon.wide { width: 60px; height: 22px; margin: .32rem 0; }
-.ps-vec { font-size: .7rem; color: var(--muted); line-height: 1.2; }
-.ps-stat { font: 800 .9rem/1.15 "Plus Jakarta Sans", sans-serif; color: var(--navy); margin-top: .08rem; }
+.ps-icon { width: 26px; height: 26px; margin: .05rem 0; }
+.ps-icon.wide { width: 54px; height: 18px; margin: .2rem 0; }
+.ps-vec { font-size: .68rem; color: var(--muted); line-height: 1.15; }
+.ps-stat { font: 800 .86rem/1.15 "Plus Jakarta Sans", sans-serif; color: var(--navy); margin-top: .04rem; }
 .ps-stage.is-teal .ps-stat { color: var(--teal); }
 .ps-stage.is-head .ps-stat { color: var(--brick); }
 
-.ps-targets {
-  display: grid;
-  grid-template-columns: 3.1fr 1.1fr;
-  gap: .75rem;
-  margin-top: .7rem;
-  padding-left: 118px;
-}
-.ps-target {
-  text-align: center;
-  font-size: .78rem;
-  padding: .42rem .65rem;
-  border-radius: 8px;
-  border: 1.5px solid var(--line);
-  background: var(--surface);
-  color: var(--ink-soft);
-  transition: border-color .2s, background .2s, color .2s;
-}
-.ps-target.probe-target.is-lit { border-color: var(--teal); background: var(--teal-tint); color: var(--ink); }
-.ps-target.zero-target.is-lit  { border-color: var(--brick); background: var(--brick-tint); color: var(--ink); }
 .ps-note {
-  margin-top: .7rem;
-  padding: .52rem .8rem;
+  margin-top: .65rem;
+  padding: .44rem .75rem;
   border-radius: 8px;
   background: var(--surface);
   border-left: 3px solid var(--navy);
-  font-size: .82rem;
+  font-size: .79rem;
   color: var(--ink-soft);
 }
 
@@ -1305,6 +1290,7 @@ table#board {
   gap: .65rem;
   margin-bottom: 1rem;
 }
+.seg-tabs.three-tabs { grid-template-columns: repeat(3, 1fr); margin-bottom: .9rem; }
 .seg-tab {
   display: flex; align-items: center; gap: .75rem;
   background: var(--white);

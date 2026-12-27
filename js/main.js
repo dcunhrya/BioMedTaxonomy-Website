@@ -465,8 +465,6 @@ caseDeck.addEventListener('mouseleave', () => {
 // 3. INTERACTIVE FIG 4A SCHEMATIC + PROBING EXPLORER + WEIGHT MATRIX
 // =========================================================================
 const STAGE_BY_ID = Object.fromEntries(PROBE_STAGES.map(s => [s.id, s]));
-const psTargetProbe = document.querySelector('#ps-target-probe');
-const psTargetZero = document.querySelector('#ps-target-zero');
 const psNote = document.querySelector('#ps-note');
 
 function selectProbeStage(id) {
@@ -475,8 +473,6 @@ function selectProbeStage(id) {
   document.querySelectorAll('#probe-schem .ps-stage').forEach(btn => {
     btn.setAttribute('aria-pressed', btn.dataset.stage === id);
   });
-  psTargetProbe.classList.toggle('is-lit', st.readout === 'probe');
-  psTargetZero.classList.toggle('is-lit', st.readout === 'zeroshot');
   psNote.innerHTML = `<b>Stage ${st.num} (${st.title}):</b> ${st.detail}`;
 }
 document.querySelectorAll('#probe-schem .ps-stage').forEach(btn => {
@@ -565,7 +561,7 @@ function showPair(index) {
 
 document.querySelector('#pairs').innerHTML = PAIRS.map((p, i) =>
   `<button type="button" class="pair-pill" data-pair="${i}" aria-pressed="${i === 0}">` +
-  `<span>${p.med.name}</span><small>${p.recipe}</small></button>`).join('');
+  `<span>${p.short}</span><small>${p.recipe}</small></button>`).join('');
 document.querySelectorAll('#pairs button').forEach(b => {
   b.addEventListener('click', () => showPair(Number(b.dataset.pair)));
 });
@@ -609,14 +605,14 @@ function renderNativeGroup(title, subtitle, chipText, isLarge, models) {
 document.querySelector('#native').innerHTML =
   renderNativeGroup(
     'Larger backbones (26B)',
-    'Genuine visual skill blocked by free generation',
+    'Visual skill blocked by free generation',
     '+20 pp avg vs. shuffled',
     true,
     NATIVE.filter(m => m.scale === 'large')
   ) +
   renderNativeGroup(
     'Smaller backbones (8B)',
-    'Gains rely mostly on text priors & space restriction',
+    'Mostly text priors & space restriction',
     '+3 pp avg vs. shuffled',
     false,
     NATIVE.filter(m => m.scale === 'small')
@@ -1021,14 +1017,16 @@ function renderPatterns() {
   patternsWrap.addEventListener('mouseleave', () => highlightPair(null));
 }
 
-// 2-tab switcher for Findings
-const findingTabs = [...document.querySelectorAll('.seg-tab[role="tab"]')];
-findingTabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    findingTabs.forEach(t => {
-      const active = t === tab;
-      t.setAttribute('aria-selected', active);
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+// Scoped segmented tab switchers (Probing 3-tab + Findings 2-tab)
+document.querySelectorAll('.seg-tabs[role="tablist"]').forEach(list => {
+  const tabs = [...list.querySelectorAll('.seg-tab[role="tab"]')];
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', active);
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+      });
     });
   });
 });

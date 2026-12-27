@@ -648,39 +648,27 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- PROBING: INTERACTIVE FIG. 4A SCHEMATIC + PROBE RESULTS + WEIGHT MATRIX -->
+<!-- PROBING: COMPACT FIG. 4A SCHEMATIC + 3-TAB EXPLORER                   -->
 <!-- ===================================================================== -->
 <section id="probing">
   <div class="wrap">
     <div class="section-head compact-head">
       <span class="section-kicker">Mechanistic Diagnosis</span>
       <h2>Why open generation fails: Latent vision vs. readout</h2>
-      <p class="section-sub">Fine visual distinctions survive to the final token—free generation fails to say them.</p>
     </div>
 
-    <!-- Interactive Figure 4(a): What the probes read vs. normal zero-shot output -->
-    <div class="probe-module schematic-card">
-      <div class="pm-head compact">
-        <h3>Where we probe vs. normal generation (14-model average)</h3>
-        <span class="pm-meta">Click any stage to inspect</span>
-      </div>
-
+    <!-- Compact Interactive Figure 4(a): What the probes read vs. LM head -->
+    <div class="probe-schem-wrap">
       <div class="probe-schem" id="probe-schem">
-        <!-- Input + BiomedCLIP ref -->
         <div class="ps-col ps-input">
           <div class="ps-img-box">
-            <img src="images/atlas/cxr.jpg" width="64" height="64" alt="Input clinical image">
-            <span>Image</span>
+            <img src="images/atlas/cxr.jpg" width="54" height="54" alt="Input clinical image">
           </div>
-          <div class="ps-clip" title="BiomedCLIP ViT 4-shot reference">
-            <small>BiomedCLIP ref.</small>
-            <b>+21 pp</b>
-          </div>
+          <div class="ps-clip" title="BiomedCLIP ViT 4-shot reference">BiomedCLIP <b>+21 pp</b></div>
         </div>
 
         <div class="ps-arr" aria-hidden="true">→</div>
 
-        <!-- Stage 1: ViT -->
         <button type="button" class="ps-stage is-probe" data-stage="vit" aria-pressed="true">
           <span class="ps-num">1</span>
           <span class="ps-title">ViT</span>
@@ -689,112 +677,105 @@
             <rect x="3" y="13.5" width="9" height="9" rx="1.5" fill="#3b82b6"/><rect x="13.5" y="13.5" width="9" height="9" rx="1.5" fill="#1b4965"/><rect x="24" y="13.5" width="9" height="9" rx="1.5" fill="#60a5fa"/>
             <rect x="3" y="24" width="9" height="9" rx="1.5" fill="#bfdbfe"/><rect x="13.5" y="24" width="9" height="9" rx="1.5" fill="#60a5fa"/><rect x="24" y="24" width="9" height="9" rx="1.5" fill="#93c5fd"/>
           </svg>
-          <span class="ps-vec">mean patch vector</span>
-          <strong class="ps-stat">+18 pp avg</strong>
+          <span class="ps-vec">patch probe</span>
+          <strong class="ps-stat">+18 pp</strong>
         </button>
 
         <div class="ps-arr" aria-hidden="true">→</div>
 
-        <!-- LLM Final Layer grouping Stages 2 & 3 -->
         <div class="ps-llm-box">
           <div class="ps-llm-label">LLM (final layer)</div>
           <div class="ps-llm-grid">
             <button type="button" class="ps-stage is-probe is-teal" data-stage="img" aria-pressed="false">
               <span class="ps-num">2</span>
               <span class="ps-title">Img tokens</span>
-              <svg class="ps-icon wide" viewBox="0 0 64 24" aria-hidden="true">
-                <rect x="2" y="3" width="8" height="18" rx="2" fill="#1b4965"/><rect x="12" y="3" width="8" height="18" rx="2" fill="#2d8a7b"/><rect x="22" y="3" width="8" height="18" rx="2" fill="#2d8a7b"/><rect x="32" y="3" width="8" height="18" rx="2" fill="#3b82b6"/>
-                <rect x="44" y="3" width="8" height="18" rx="2" fill="#e2e8f0"/><rect x="54" y="3" width="8" height="18" rx="2" fill="#e2e8f0"/>
+              <svg class="ps-icon wide" viewBox="0 0 64 20" aria-hidden="true">
+                <rect x="2" y="2" width="8" height="16" rx="2" fill="#1b4965"/><rect x="12" y="2" width="8" height="16" rx="2" fill="#2d8a7b"/><rect x="22" y="2" width="8" height="16" rx="2" fill="#2d8a7b"/><rect x="32" y="2" width="8" height="16" rx="2" fill="#3b82b6"/>
+                <rect x="44" y="2" width="8" height="16" rx="2" fill="#e2e8f0"/><rect x="54" y="2" width="8" height="16" rx="2" fill="#e2e8f0"/>
               </svg>
-              <span class="ps-vec">mean img vector</span>
-              <strong class="ps-stat">+17 pp avg</strong>
+              <span class="ps-vec">img probe</span>
+              <strong class="ps-stat">+17 pp</strong>
             </button>
 
             <button type="button" class="ps-stage is-probe is-teal" data-stage="last" aria-pressed="false">
               <span class="ps-num">3</span>
               <span class="ps-title">Final token</span>
-              <svg class="ps-icon wide" viewBox="0 0 64 24" aria-hidden="true">
-                <rect x="2" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/><rect x="12" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/><rect x="22" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/><rect x="32" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/>
-                <rect x="44" y="3" width="8" height="18" rx="2" fill="#e2e8f0"/><rect x="54" y="3" width="8" height="18" rx="2" fill="#228b5d"/>
+              <svg class="ps-icon wide" viewBox="0 0 64 20" aria-hidden="true">
+                <rect x="2" y="2" width="8" height="16" rx="2" fill="#cbd5e1"/><rect x="12" y="2" width="8" height="16" rx="2" fill="#cbd5e1"/><rect x="22" y="2" width="8" height="16" rx="2" fill="#cbd5e1"/><rect x="32" y="2" width="8" height="16" rx="2" fill="#cbd5e1"/>
+                <rect x="44" y="2" width="8" height="16" rx="2" fill="#e2e8f0"/><rect x="54" y="2" width="8" height="16" rx="2" fill="#228b5d"/>
               </svg>
-              <span class="ps-vec">last-token vector</span>
-              <strong class="ps-stat">+18 pp avg</strong>
+              <span class="ps-vec">last probe</span>
+              <strong class="ps-stat">+18 pp</strong>
             </button>
           </div>
         </div>
 
         <div class="ps-arr is-drop" aria-hidden="true"><span>✗</span></div>
 
-        <!-- Stage 4: LM Head -->
         <button type="button" class="ps-stage is-head" data-stage="head" aria-pressed="false">
           <span class="ps-num">4</span>
           <span class="ps-title">LM Head</span>
-          <svg class="ps-icon" viewBox="0 0 44 30" aria-hidden="true">
-            <rect x="4" y="4" width="16" height="5" rx="2" fill="#cbd5e1"/>
-            <rect x="4" y="12.5" width="34" height="5" rx="2" fill="#d48024"/>
-            <rect x="4" y="21" width="11" height="5" rx="2" fill="#cbd5e1"/>
+          <svg class="ps-icon" viewBox="0 0 44 26" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="4.5" rx="2" fill="#cbd5e1"/>
+            <rect x="4" y="10.5" width="34" height="4.5" rx="2" fill="#d48024"/>
+            <rect x="4" y="18" width="11" height="4.5" rx="2" fill="#cbd5e1"/>
           </svg>
-          <span class="ps-vec">normal output (no probe)</span>
-          <strong class="ps-stat">12% open avg</strong>
+          <span class="ps-vec">no probe</span>
+          <strong class="ps-stat">12% open</strong>
         </button>
-      </div>
-
-      <!-- Bottom readout targets aligned beneath stages 1-3 vs stage 4 -->
-      <div class="ps-targets">
-        <div class="ps-target probe-target is-lit" id="ps-target-probe">
-          <span>↓ <b>4-Shot Linear Probe</b> · +18 pp avg lift over 45% chance</span>
-        </div>
-        <div class="ps-target zero-target" id="ps-target-zero">
-          <span>↓ <b>Zero-Shot Output</b> · 12% open L2 (+6 pp MCQ VG)</span>
-        </div>
       </div>
 
       <div class="ps-note" id="ps-note" aria-live="polite"></div>
     </div>
 
-    <!-- Module 1: Interactive Base vs Medical Trajectory Explorer -->
-    <div class="probe-module">
-      <div class="pm-head compact">
-        <h3>1. Internal 4-shot probes vs. zero-shot output</h3>
-        <span class="pm-meta">n = 704 · chance 45%</span>
-      </div>
+    <!-- 3-Tab Probing Explorer -->
+    <div class="seg-tabs three-tabs" role="tablist" aria-label="Probing analyses">
+      <button type="button" class="seg-tab" role="tab" id="ptab-1" aria-controls="ppanel-1" aria-selected="true">
+        <span class="seg-tab-num">01</span>
+        <span class="seg-tab-body"><b>Probe trajectories</b><small>8 pairs · 4-shot vs. zero-shot</small></span>
+      </button>
+      <button type="button" class="seg-tab" role="tab" id="ptab-2" aria-controls="ppanel-2" aria-selected="false">
+        <span class="seg-tab-num">02</span>
+        <span class="seg-tab-body"><b>LM head (26B vs. 8B)</b><small>+20 pp vs. +3 pp over shuffled</small></span>
+      </button>
+      <button type="button" class="seg-tab" role="tab" id="ptab-3" aria-controls="ppanel-3" aria-selected="false">
+        <span class="seg-tab-num">03</span>
+        <span class="seg-tab-body"><b>Weight-shift matrix</b><small>Which blocks medical tuning moves</small></span>
+      </button>
+    </div>
 
+    <!-- Tab 1: Probe Trajectories -->
+    <div class="probe-module finding-panel" role="tabpanel" id="ppanel-1" aria-labelledby="ptab-1">
       <div class="pair-pills" role="group" aria-label="Select a base-to-medical pair" id="pairs"></div>
       <div class="pair-story" id="pair-story"></div>
-
       <div class="trace-grid">
         <div class="trace-panel">
           <div class="trace-panel-head">
-            <h4>Probe lift over chance (+pp)</h4>
+            <h4>4-shot probe lift over chance (+pp)</h4>
             <ul class="legend" id="trace-legend"></ul>
           </div>
           <div id="trace-chart"></div>
         </div>
         <div class="trace-panel">
           <div class="trace-panel-head">
-            <h4>Zero-shot readout</h4>
+            <h4>Zero-shot readout (n = 704)</h4>
           </div>
           <div class="output-compare" id="said"></div>
         </div>
       </div>
     </div>
 
-    <!-- Module 2: Zero-shot Native Constrained Decoding (Scale Split) -->
-    <div class="probe-module">
+    <!-- Tab 2: Unmodified LM Head (26B vs 8B) -->
+    <div class="probe-module finding-panel" role="tabpanel" id="ppanel-2" aria-labelledby="ptab-2" hidden>
       <div class="pm-head compact">
-        <h3>2. Unmodified LM head (no probe): 26B vs. 8B scale split</h3>
+        <span class="pm-meta">Sibling log-likelihood via unmodified LM head (no probe)</span>
         <ul class="legend" id="native-legend"></ul>
       </div>
       <div class="scale-split" id="native"></div>
     </div>
 
-    <!-- Module 3: Interactive Weight Matrix + 3 Crisp Recipe Chips -->
-    <div class="probe-module">
-      <div class="pm-head compact">
-        <h3>3. Where medical training moves weights</h3>
-        <span class="pm-meta">Mean angular shift (hover or click a row) · Red = frozen 0°</span>
-      </div>
-
+    <!-- Tab 3: Interactive Weight Matrix -->
+    <div class="probe-module finding-panel" role="tabpanel" id="ppanel-3" aria-labelledby="ptab-3" hidden>
       <div class="weights-split">
         <div class="matrix-card">
           <div id="weight-matrix"></div>
@@ -804,21 +785,21 @@
             <span>90°</span>
             <span class="matrix-frozen-key"><i></i>Frozen 0°</span>
           </div>
-          <div class="matrix-note" id="matrix-note">Hover a row or recipe to see how weight shifts link to readout.</div>
+          <div class="matrix-note" id="matrix-note">Hover a row or recipe to inspect.</div>
         </div>
 
         <div class="recipe-cards" id="recipe-cards">
           <div class="recipe-card" data-group="medgemma" tabindex="0">
             <h4>MedGemma 1 vs. 2</h4>
-            <p>MedGemma 1 swaps ViT (<strong>64°</strong>) &amp; projector (<strong>90°</strong>) but drops −5 pp open L2; MedGemma 2 freezes ViT (<strong>0°</strong>) and relies on Gemma 4’s decoder.</p>
+            <p>MG1 swaps ViT (<strong>64°</strong>) &amp; proj (<strong>90°</strong>); MG2 freezes ViT (<strong>0°</strong>) and relies on Gemma 4.</p>
           </div>
           <div class="recipe-card rc-teal" data-group="sft" tabindex="0">
             <h4>Lingshu vs. OctoMed (SFT)</h4>
-            <p>Full-stack SFT (<strong>Lingshu</strong>, 1°–3°) lifts open L2 (+3 pp); MCQ-heavy SFT (<strong>OctoMed</strong>) lifts closed MCQ only.</p>
+            <p>Full-stack SFT (<strong>1°–3°</strong>) lifts open L2; MCQ SFT lifts closed MCQ only.</p>
           </div>
           <div class="recipe-card rc-amber" data-group="rl" tabindex="0">
             <h4>Dense vs. MoE RL</h4>
-            <p>Dense 7–8B RL barely moves LLM (<strong>&lt;1°</strong>); MoE RL (<strong>MediX-30B</strong>) hurts final-token open readout (−7 pp).</p>
+            <p>Dense RL leaves LLM <strong>&lt;1°</strong>; MoE RL hurts final-token open readout (<strong>−7 pp</strong>).</p>
           </div>
         </div>
       </div>
