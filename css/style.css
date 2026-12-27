@@ -931,7 +931,7 @@ table#board {
   position: sticky; left: 0; background: var(--white);
   font-weight: 600; color: var(--ink);
 }
-#board td.col-full { font-weight: 700; color: var(--ink); }
+#board td.col-full { color: var(--ink); }
 #board td.best { font-weight: 800; color: var(--navy); }
 #board td.col-benign.best { color: var(--emerald); }
 #board td.col-outcome { padding: .36rem 1rem .36rem .95rem; }
