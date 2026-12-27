@@ -397,7 +397,7 @@
       <div class="pillar">
         <span class="pillar-label">Local judge</span>
         <h4>BioMed-Jev (4B)</h4>
-        <p>Decouples gold-blind node grounding from tree scoring (Cohen’s κ = 0.894 vs. frontier consensus on unseen trees; 98.0% manual agreement; ~300× cheaper than Sonnet 5.5).</p>
+        <p>Decouples gold-blind node grounding from tree scoring, matching frontier consensus on unseen trees (98% manual agreement; ~300× cheaper than Sonnet 5.5).</p>
       </div>
     </div>
   </div>
@@ -648,48 +648,115 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- PROBING: VISUAL-FIRST LATENT VISION VS READOUT                        -->
+<!-- PROBING: INTERACTIVE FIG. 4A SCHEMATIC + PROBE RESULTS + WEIGHT MATRIX -->
 <!-- ===================================================================== -->
 <section id="probing">
   <div class="wrap">
     <div class="section-head compact-head">
       <span class="section-kicker">Mechanistic Diagnosis</span>
       <h2>Why open generation fails: Latent vision vs. readout</h2>
-      <p class="section-sub">The fine-grained visual signal reaches the final token—free generation fails to say it.</p>
+      <p class="section-sub">Fine visual distinctions survive to the final token—free generation fails to say them.</p>
     </div>
 
-    <!-- At-a-glance 4-stage pipeline takeaway -->
-    <div class="probe-pipeline" aria-label="Visual signal retention through the network">
-      <div class="pp-node stage-ok">
-        <div class="pp-step">1. Vision encoder</div>
-        <div class="pp-val">+13.8 to +22.6 pp</div>
-        <div class="pp-sub">4-shot probe lift</div>
+    <!-- Interactive Figure 4(a): What the probes read vs. normal zero-shot output -->
+    <div class="probe-module schematic-card">
+      <div class="pm-head compact">
+        <h3>Where we probe vs. normal generation (14-model average)</h3>
+        <span class="pm-meta">Click any stage to inspect</span>
       </div>
-      <div class="pp-conn" aria-hidden="true">→</div>
-      <div class="pp-node stage-ok">
-        <div class="pp-step">2. Image tokens</div>
-        <div class="pp-val">+11.8 to +21.4 pp</div>
-        <div class="pp-sub">intact in LLM</div>
+
+      <div class="probe-schem" id="probe-schem">
+        <!-- Input + BiomedCLIP ref -->
+        <div class="ps-col ps-input">
+          <div class="ps-img-box">
+            <img src="images/atlas/cxr.jpg" width="64" height="64" alt="Input clinical image">
+            <span>Image</span>
+          </div>
+          <div class="ps-clip" title="BiomedCLIP ViT 4-shot reference">
+            <small>BiomedCLIP ref.</small>
+            <b>+21 pp</b>
+          </div>
+        </div>
+
+        <div class="ps-arr" aria-hidden="true">→</div>
+
+        <!-- Stage 1: ViT -->
+        <button type="button" class="ps-stage is-probe" data-stage="vit" aria-pressed="true">
+          <span class="ps-num">1</span>
+          <span class="ps-title">ViT</span>
+          <svg class="ps-icon" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="3" y="3" width="9" height="9" rx="1.5" fill="#93c5fd"/><rect x="13.5" y="3" width="9" height="9" rx="1.5" fill="#3b82b6"/><rect x="24" y="3" width="9" height="9" rx="1.5" fill="#bfdbfe"/>
+            <rect x="3" y="13.5" width="9" height="9" rx="1.5" fill="#3b82b6"/><rect x="13.5" y="13.5" width="9" height="9" rx="1.5" fill="#1b4965"/><rect x="24" y="13.5" width="9" height="9" rx="1.5" fill="#60a5fa"/>
+            <rect x="3" y="24" width="9" height="9" rx="1.5" fill="#bfdbfe"/><rect x="13.5" y="24" width="9" height="9" rx="1.5" fill="#60a5fa"/><rect x="24" y="24" width="9" height="9" rx="1.5" fill="#93c5fd"/>
+          </svg>
+          <span class="ps-vec">mean patch vector</span>
+          <strong class="ps-stat">+18 pp avg</strong>
+        </button>
+
+        <div class="ps-arr" aria-hidden="true">→</div>
+
+        <!-- LLM Final Layer grouping Stages 2 & 3 -->
+        <div class="ps-llm-box">
+          <div class="ps-llm-label">LLM (final layer)</div>
+          <div class="ps-llm-grid">
+            <button type="button" class="ps-stage is-probe is-teal" data-stage="img" aria-pressed="false">
+              <span class="ps-num">2</span>
+              <span class="ps-title">Img tokens</span>
+              <svg class="ps-icon wide" viewBox="0 0 64 24" aria-hidden="true">
+                <rect x="2" y="3" width="8" height="18" rx="2" fill="#1b4965"/><rect x="12" y="3" width="8" height="18" rx="2" fill="#2d8a7b"/><rect x="22" y="3" width="8" height="18" rx="2" fill="#2d8a7b"/><rect x="32" y="3" width="8" height="18" rx="2" fill="#3b82b6"/>
+                <rect x="44" y="3" width="8" height="18" rx="2" fill="#e2e8f0"/><rect x="54" y="3" width="8" height="18" rx="2" fill="#e2e8f0"/>
+              </svg>
+              <span class="ps-vec">mean img vector</span>
+              <strong class="ps-stat">+17 pp avg</strong>
+            </button>
+
+            <button type="button" class="ps-stage is-probe is-teal" data-stage="last" aria-pressed="false">
+              <span class="ps-num">3</span>
+              <span class="ps-title">Final token</span>
+              <svg class="ps-icon wide" viewBox="0 0 64 24" aria-hidden="true">
+                <rect x="2" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/><rect x="12" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/><rect x="22" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/><rect x="32" y="3" width="8" height="18" rx="2" fill="#cbd5e1"/>
+                <rect x="44" y="3" width="8" height="18" rx="2" fill="#e2e8f0"/><rect x="54" y="3" width="8" height="18" rx="2" fill="#228b5d"/>
+              </svg>
+              <span class="ps-vec">last-token vector</span>
+              <strong class="ps-stat">+18 pp avg</strong>
+            </button>
+          </div>
+        </div>
+
+        <div class="ps-arr is-drop" aria-hidden="true"><span>✗</span></div>
+
+        <!-- Stage 4: LM Head -->
+        <button type="button" class="ps-stage is-head" data-stage="head" aria-pressed="false">
+          <span class="ps-num">4</span>
+          <span class="ps-title">LM Head</span>
+          <svg class="ps-icon" viewBox="0 0 44 30" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="5" rx="2" fill="#cbd5e1"/>
+            <rect x="4" y="12.5" width="34" height="5" rx="2" fill="#d48024"/>
+            <rect x="4" y="21" width="11" height="5" rx="2" fill="#cbd5e1"/>
+          </svg>
+          <span class="ps-vec">normal output (no probe)</span>
+          <strong class="ps-stat">12% open avg</strong>
+        </button>
       </div>
-      <div class="pp-conn" aria-hidden="true">→</div>
-      <div class="pp-node stage-ok">
-        <div class="pp-step">3. Final token</div>
-        <div class="pp-val">+12.0 to +22.6 pp</div>
-        <div class="pp-sub">still decodable</div>
+
+      <!-- Bottom readout targets aligned beneath stages 1-3 vs stage 4 -->
+      <div class="ps-targets">
+        <div class="ps-target probe-target is-lit" id="ps-target-probe">
+          <span>↓ <b>4-Shot Linear Probe</b> · +18 pp avg lift over 45% chance</span>
+        </div>
+        <div class="ps-target zero-target" id="ps-target-zero">
+          <span>↓ <b>Zero-Shot Output</b> · 12% open L2 (+6 pp MCQ VG)</span>
+        </div>
       </div>
-      <div class="pp-conn break" aria-hidden="true"><span>✗</span><span>drops</span></div>
-      <div class="pp-node stage-drop">
-        <div class="pp-step">4. Free open answer</div>
-        <div class="pp-val">6.2 to 21.4%</div>
-        <div class="pp-sub">zero-shot L2 (n = 704)</div>
-      </div>
+
+      <div class="ps-note" id="ps-note" aria-live="polite"></div>
     </div>
 
     <!-- Module 1: Interactive Base vs Medical Trajectory Explorer -->
     <div class="probe-module">
       <div class="pm-head compact">
         <h3>1. Internal 4-shot probes vs. zero-shot output</h3>
-        <span class="pm-meta">n = 704 · chance 45.2%</span>
+        <span class="pm-meta">n = 704 · chance 45%</span>
       </div>
 
       <div class="pair-pills" role="group" aria-label="Select a base-to-medical pair" id="pairs"></div>
@@ -721,39 +788,40 @@
       <div class="scale-split" id="native"></div>
     </div>
 
-    <!-- Module 3: Weight Shifts + 3 Crisp Recipe Chips -->
+    <!-- Module 3: Interactive Weight Matrix + 3 Crisp Recipe Chips -->
     <div class="probe-module">
       <div class="pm-head compact">
         <h3>3. Where medical training moves weights</h3>
-        <span class="pm-meta">Red = frozen (0°)</span>
+        <span class="pm-meta">Mean angular shift (hover or click a row) · Red = frozen 0°</span>
       </div>
 
       <div class="weights-split">
-        <figure class="fig-frame">
-          <img src="images/weights.png" loading="lazy" width="1731" height="1300" alt="Heatmap of mean angular weight shift between base and medical checkpoints." data-zoom="images/weights.png" data-cap="Figure 5. Parameter-weighted mean angular shift across 2D weight matrices (red: frozen 0°).">
-        </figure>
-        <div class="recipe-cards">
-          <div class="recipe-card">
+        <div class="matrix-card">
+          <div id="weight-matrix"></div>
+          <div class="matrix-scale" aria-hidden="true">
+            <span>&lt;1°</span>
+            <i class="matrix-grad"></i>
+            <span>90°</span>
+            <span class="matrix-frozen-key"><i></i>Frozen 0°</span>
+          </div>
+          <div class="matrix-note" id="matrix-note">Hover a row or recipe to see how weight shifts link to readout.</div>
+        </div>
+
+        <div class="recipe-cards" id="recipe-cards">
+          <div class="recipe-card" data-group="medgemma" tabindex="0">
             <h4>MedGemma 1 vs. 2</h4>
-            <p>MedGemma 1 swaps ViT (<strong>63.5°</strong>) but loses open L2 (−4.7 pp); MedGemma 2 freezes ViT (<strong>0°</strong>) and relies on Gemma 4’s decoder.</p>
+            <p>MedGemma 1 swaps ViT (<strong>64°</strong>) &amp; projector (<strong>90°</strong>) but drops −5 pp open L2; MedGemma 2 freezes ViT (<strong>0°</strong>) and relies on Gemma 4’s decoder.</p>
           </div>
-          <div class="recipe-card rc-teal">
+          <div class="recipe-card rc-teal" data-group="sft" tabindex="0">
             <h4>Lingshu vs. OctoMed (SFT)</h4>
-            <p>Full-stack SFT (<strong>Lingshu</strong>, 1–3°) lifts open L2 (+3.2 pp); MCQ-heavy SFT (<strong>OctoMed</strong>) lifts closed MCQ only.</p>
+            <p>Full-stack SFT (<strong>Lingshu</strong>, 1°–3°) lifts open L2 (+3 pp); MCQ-heavy SFT (<strong>OctoMed</strong>) lifts closed MCQ only.</p>
           </div>
-          <div class="recipe-card rc-amber">
+          <div class="recipe-card rc-amber" data-group="rl" tabindex="0">
             <h4>Dense vs. MoE RL</h4>
-            <p>Dense 7–8B RL barely moves LLM (<strong>0.06°</strong>); MoE RL (<strong>MediX-30B</strong>) hurts final-token open readout (−6.6 pp).</p>
+            <p>Dense 7–8B RL barely moves LLM (<strong>&lt;1°</strong>); MoE RL (<strong>MediX-30B</strong>) hurts final-token open readout (−7 pp).</p>
           </div>
         </div>
       </div>
-
-      <details class="fig-details">
-        <summary>Show probe extraction schematic (Figure 4)</summary>
-        <figure class="fig-frame">
-          <img src="images/probing.png" loading="lazy" width="2041" height="672" alt="Diagram of the probe extraction sites and representative pair trajectories." data-zoom="images/probing.png" data-cap="Figure 4. Four-shot linear probing at encoder, image tokens, and final open token next to zero-shot MCQ vision gain.">
-        </figure>
-      </details>
     </div>
   </div>
 </section>
@@ -777,15 +845,15 @@
 
       <div class="stat-strip">
         <div class="stat-pill">
-          <strong>72.6% → 47.9%</strong>
+          <strong>73% → 48%</strong>
           <span>Opus 5.6 drop (L0 → L2)</span>
         </div>
         <div class="stat-pill amber">
-          <strong>80–98%</strong>
+          <strong>88% avg</strong>
           <span>Post-L0 misses are wrong siblings</span>
         </div>
         <div class="stat-pill warn">
-          <strong>22–31%</strong>
+          <strong>25% avg</strong>
           <span>Cancers called benign (frontier)</span>
         </div>
       </div>
@@ -823,9 +891,9 @@
       </div>
 
       <ul class="finding-chips">
-        <li><b>79.6% shared traps</b>Opus 5.6 &amp; Gemini 4 pick the same wrong sibling (vs. 66.8% chance).</li>
-        <li><b>Not a prompt artifact</b>Abstain prompts raise frontier safe stops to only 11–14%.</li>
-        <li><b>+12.7 pp false-benign</b>MedGemma 2 misses more cancers than its Gemma 4 base.</li>
+        <li><b>80% shared traps</b>Opus 5.6 &amp; Gemini 4 pick the same wrong sibling (vs. 67% chance).</li>
+        <li><b>Not a prompt artifact</b>Abstain prompts average just 13% frontier safe stops.</li>
+        <li><b>+13 pp false-benign</b>MedGemma 2 misses more cancers than its Gemma 4 base.</li>
       </ul>
     </article>
 
@@ -839,15 +907,15 @@
       <div class="stat-strip">
         <div class="stat-pill amber">
           <strong>8 / 8 models</strong>
-          <span>Shift toward MCQ (+3.06 pp DiD)</span>
+          <span>Shift toward MCQ (+3 pp avg DiD)</span>
         </div>
         <div class="stat-pill warn">
           <strong>1 / 8 gain · 3 / 8 drop</strong>
           <span>Only Lingshu-32B beats base on open L2</span>
         </div>
         <div class="stat-pill">
-          <strong>Flat (p = 0.79)</strong>
-          <span>Across 51K → 33.6M training samples</span>
+          <strong>Flat across 654× data</strong>
+          <span>No gain from 51K → 34M samples</span>
         </div>
       </div>
 
@@ -855,7 +923,7 @@
         <div class="chart-panel">
           <div class="chart-panel-head">
             <div>
-              <h4>(a) Format shift (+3.06 pp DiD)</h4>
+              <h4>(a) Format shift (+3 pp avg DiD)</h4>
               <p>Hover any medical diamond to see Base → Med arrow</p>
             </div>
           </div>
@@ -876,9 +944,9 @@
       </div>
 
       <ul class="finding-chips">
-        <li><b>7 / 8 below trend</b>Medical models trail the non-medical fit (R² = 0.990).</li>
-        <li><b>Backbone &gt; medical tuning</b>Base upgrades (+11.9 open pts) beat every medical model.</li>
-        <li><b>69–86% fail MCQ too</b>Genuine visual misses—not just synonym mismatches.</li>
+        <li><b>7 / 8 below trend</b>Medical models trail the tight non-medical linear fit.</li>
+        <li><b>Backbone &gt; medical tuning</b>Base upgrades (+12 open pts) beat every medical model.</li>
+        <li><b>78% avg fail MCQ too</b>Genuine visual misses—not just synonym mismatches.</li>
       </ul>
     </article>
 

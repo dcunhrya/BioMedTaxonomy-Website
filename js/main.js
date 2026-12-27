@@ -29,7 +29,7 @@ function renderBoard() {
         k === 'falseBenign' ? 'col-benign' : '',
         m[k] === best[k] ? 'best' : '',
       ].filter(Boolean).join(' ');
-      return `<td class="${cls}">${m[k].toFixed(1)}</td>`;
+      return `<td class="${cls}">${Math.round(m[k])}</td>`;
     }).join('');
 
     const bar = OUTCOMES.map(([key, label, color, isLight]) => {
@@ -41,8 +41,8 @@ function renderBoard() {
       ].filter(Boolean).join(' ');
       return `<div class="${cls}" data-outcome="${key}" tabindex="0" ` +
         `style="flex:${v} 0 0;background:${color}" ` +
-        `data-tip="${m.name} · ${label}: ${v.toFixed(1)}%" ` +
-        `aria-label="${m.name}, ${label} ${v.toFixed(1)}%">` +
+        `data-tip="${m.name} · ${label}: ${Math.round(v)}%" ` +
+        `aria-label="${m.name}, ${label} ${Math.round(v)}%">` +
         `${v >= 11 ? Math.round(v) : ''}</div>`;
     }).join('');
 
@@ -462,8 +462,28 @@ caseDeck.addEventListener('mouseleave', () => {
 });
 
 // =========================================================================
-// 3. LINEAR PROBING & ZERO-SHOT READOUT EXPLORER
+// 3. INTERACTIVE FIG 4A SCHEMATIC + PROBING EXPLORER + WEIGHT MATRIX
 // =========================================================================
+const STAGE_BY_ID = Object.fromEntries(PROBE_STAGES.map(s => [s.id, s]));
+const psTargetProbe = document.querySelector('#ps-target-probe');
+const psTargetZero = document.querySelector('#ps-target-zero');
+const psNote = document.querySelector('#ps-note');
+
+function selectProbeStage(id) {
+  const st = STAGE_BY_ID[id];
+  if (!st) return;
+  document.querySelectorAll('#probe-schem .ps-stage').forEach(btn => {
+    btn.setAttribute('aria-pressed', btn.dataset.stage === id);
+  });
+  psTargetProbe.classList.toggle('is-lit', st.readout === 'probe');
+  psTargetZero.classList.toggle('is-lit', st.readout === 'zeroshot');
+  psNote.innerHTML = `<b>Stage ${st.num} (${st.title}):</b> ${st.detail}`;
+}
+document.querySelectorAll('#probe-schem .ps-stage').forEach(btn => {
+  btn.addEventListener('click', () => selectProbeStage(btn.dataset.stage));
+  btn.addEventListener('mouseenter', () => selectProbeStage(btn.dataset.stage));
+});
+
 const BASE_COLOR = '#3b82b6';
 const MED_COLOR = '#d48024';
 const makeLegend = items => items.map(([label, color]) => `<li><i style="background:${color}"></i>${label}</li>`).join('');
@@ -476,20 +496,19 @@ function showPair(index) {
   document.querySelector('#pair-story').innerHTML =
     `<b>${base.name} → ${med.name}</b> (${pair.recipe}): ${pair.story}`;
 
-  // Plot 4-shot probe LIFT over chance (+pp) from 0 to +26 pp with dedicated right-margin reference labels
   const xs = [86, 246, 406];
   const y = lift => 228 - (lift / 26) * 194;
-  const clipLift = BIOMEDCLIP_L2 - CHANCE_L2; // +20.7 pp
+  const clipLift = BIOMEDCLIP_L2 - CHANCE_L2; // +21 pp
 
   let svg = '<svg viewBox="0 0 560 264" role="img" aria-label="4-shot linear probe lift over chance across stages">';
   for (const v of [0, 10, 20]) {
     svg += `<line x1="46" x2="446" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3"' : ''}/>` +
       `<text x="38" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : '+' + v}</text>`;
   }
-  svg += `<text x="454" y="${y(0) + 4}" text-anchor="start" font-size="10.5">chance (45.2%)</text>`;
+  svg += `<text x="454" y="${y(0) + 4}" text-anchor="start" font-size="10.5">chance (45%)</text>`;
   svg += `<line x1="46" x2="446" y1="${y(clipLift)}" y2="${y(clipLift)}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 4"/>` +
     `<text x="454" y="${y(clipLift) - 1}" text-anchor="start" font-size="10.5" font-weight="600">BiomedCLIP</text>` +
-    `<text x="454" y="${y(clipLift) + 12}" text-anchor="start" font-size="10">ViT (+${clipLift.toFixed(1)} pp)</text>`;
+    `<text x="454" y="${y(clipLift) + 12}" text-anchor="start" font-size="10">ViT (+${Math.round(clipLift)} pp)</text>`;
 
   ['1. Vision encoder', '2. Image tokens', '3. Final token'].forEach((label, i) => {
     svg += `<text x="${xs[i]}" y="254" text-anchor="middle">${label}</text>`;
@@ -506,9 +525,9 @@ function showPair(index) {
     lifts.forEach((v, i) => {
       const diff = v - otherLifts[i];
       const above = diff > 0 || (diff === 0 && s === 1);
-      const dy = Math.abs(diff) < 1.4 ? (above ? -13 : 21) : (above ? -11 : 19);
+      const dy = Math.abs(diff) < 1.5 ? (above ? -13 : 21) : (above ? -11 : 19);
       svg += `<circle cx="${xs[i]}" cy="${y(v).toFixed(1)}" r="5.2" fill="${color}" stroke="#fff" stroke-width="2"/>` +
-        `<text class="val" x="${xs[i]}" y="${(y(v) + dy).toFixed(1)}" text-anchor="middle">+${v.toFixed(1)}</text>`;
+        `<text class="val" x="${xs[i]}" y="${(y(v) + dy).toFixed(1)}" text-anchor="middle">+${Math.round(v)}</text>`;
     });
   });
 
@@ -530,13 +549,13 @@ function showPair(index) {
       'Zero-shot MCQ vision gain (IMG − TXT)',
       [[base.name, base.vg, BASE_COLOR], [med.name, med.vg, MED_COLOR]],
       15,
-      v => `${v >= 0 ? '+' : ''}${v.toFixed(1)} pp`
+      v => `${v >= 0 ? '+' : ''}${Math.round(v)} pp`
     ) +
     barBlock(
       'Zero-shot free-form Open L2',
       [[base.name, base.open, BASE_COLOR], [med.name, med.open, MED_COLOR]],
       30,
-      v => `${v.toFixed(1)}%`
+      v => `${Math.round(v)}%`
     );
 
   document.querySelectorAll('#pairs button').forEach((b, i) => {
@@ -569,18 +588,18 @@ function renderNativeGroup(title, subtitle, chipText, isLarge, models) {
     `<span class="delta-chip ${isLarge ? 'good' : 'weak'}">${chipText}</span>` +
     `</div>` +
     models.map(m => {
-      const visualGain = m.native - m.shuffled;
+      const visualGain = Math.round(m.native - m.shuffled);
       return `<div class="native-model">` +
         `<div class="nm-head">` +
         `<span class="nm-name">${m.name}</span>` +
-        `<span class="nm-meta">Real vs. shuf: <b>+${visualGain.toFixed(1)} pp</b> · Rescue ${m.rescue.toFixed(0)}%</span>` +
+        `<span class="nm-meta">vs. shuf: <b>+${visualGain} pp</b> · Rescue ${Math.round(m.rescue)}%</span>` +
         `</div>` +
         `<div class="nm-bars">` +
         NATIVE_STEPS.map(([key, label, color]) =>
           `<div class="nm-bar-row">` +
           `<span>${label}</span>` +
           `<div class="nm-track"><i style="width:${(m[key] / 70) * 100}%;background:${color}"></i></div>` +
-          `<span class="nm-val">${m[key].toFixed(1)}%</span>` +
+          `<span class="nm-val">${Math.round(m[key])}%</span>` +
           `</div>`).join('') +
         `</div></div>`;
     }).join('') +
@@ -590,18 +609,120 @@ function renderNativeGroup(title, subtitle, chipText, isLarge, models) {
 document.querySelector('#native').innerHTML =
   renderNativeGroup(
     'Larger backbones (26B)',
-    'Genuine zero-shot visual skill blocked by free generation',
-    '+19.5 to +20.1 pp vs. shuffled',
+    'Genuine visual skill blocked by free generation',
+    '+20 pp avg vs. shuffled',
     true,
     NATIVE.filter(m => m.scale === 'large')
   ) +
   renderNativeGroup(
     'Smaller backbones (8B)',
-    'Constrained gains rely mostly on text priors & output restriction',
-    '+0.5 to +5.8 pp vs. shuffled',
+    'Gains rely mostly on text priors & space restriction',
+    '+3 pp avg vs. shuffled',
     false,
     NATIVE.filter(m => m.scale === 'small')
   );
+
+// =========================================================================
+// 4B. INTERACTIVE WEIGHT-SHIFT MATRIX (FIGURE 5)
+// =========================================================================
+const WM_COLS = ['ViT', 'Proj', 'LLM', 'Head'];
+function angleColor(deg) {
+  if (deg <= 0) return { bg: '#ffffff', fg: '#b8433e' };
+  const t = Math.max(0, Math.min(1, (Math.log10(Math.max(0.05, deg)) - Math.log10(0.05)) / (Math.log10(90) - Math.log10(0.05))));
+  const stops = [
+    [0.0, [250, 246, 239]],
+    [0.38, [196, 222, 236]],
+    [0.72, [68, 134, 179]],
+    [1.0, [14, 48, 72]],
+  ];
+  let i = 1;
+  while (i < stops.length - 1 && stops[i][0] < t) i++;
+  const [t0, c0] = stops[i - 1], [t1, c1] = stops[i];
+  const f = (t - t0) / (t1 - t0);
+  const rgb = c0.map((v, k) => Math.round(v + (c1[k] - v) * f));
+  return { bg: `rgb(${rgb.join(',')})`, fg: t > 0.62 ? '#ffffff' : '#1e293b' };
+}
+
+function fmtAngle(deg, isFrozen) {
+  if (isFrozen) return '0°';
+  if (deg < 0.5) return '<1°';
+  return `${Math.round(deg)}°`;
+}
+
+function renderWeightMatrix() {
+  const wmNote = document.querySelector('#matrix-note');
+  const html = `<div class="wm-grid"><span></span>` +
+    WM_COLS.map(c => `<div class="wm-hdr">${c}</div>`).join('') +
+    WEIGHT_MATRIX.map(r => {
+      const cells = r.vals.map((v, idx) => {
+        const frozen = r.frozen[idx];
+        const txt = fmtAngle(v, frozen);
+        const { bg, fg } = angleColor(v);
+        const tipTxt = `${r.name} · ${WM_COLS[idx]}: ${frozen ? 'Frozen (0°)' : txt + ' mean angular shift'}`;
+        return `<div class="wm-cell${frozen ? ' is-frozen' : ''}" data-row="${r.id}" data-group="${r.group}" ` +
+          `data-tip="${tipTxt}" style="background:${bg};color:${fg}" tabindex="0">${txt}</div>`;
+      }).join('');
+      return `<div class="wm-row" data-row="${r.id}" data-group="${r.group}">` +
+        `<div class="wm-label" data-row="${r.id}" data-group="${r.group}">${r.name}</div>${cells}</div>` +
+        (r.sepAfter ? '<div class="wm-sep"></div>' : '');
+    }).join('') + `</div>`;
+
+  const wmEl = document.querySelector('#weight-matrix');
+  wmEl.innerHTML = html;
+
+  const setGroupHighlight = (group, rowId) => {
+    document.querySelectorAll('.wm-row').forEach(row => {
+      if (!group && !rowId) {
+        row.classList.remove('is-dim', 'is-hi');
+      } else {
+        const hit = rowId ? row.dataset.row === rowId : row.dataset.group === group;
+        row.classList.toggle('is-dim', !hit);
+        row.classList.toggle('is-hi', hit);
+      }
+    });
+    document.querySelectorAll('#recipe-cards .recipe-card').forEach(card => {
+      if (!group) {
+        card.classList.remove('is-dim', 'is-hi');
+      } else {
+        const hit = card.dataset.group === group;
+        card.classList.toggle('is-dim', !hit);
+        card.classList.toggle('is-hi', hit);
+      }
+    });
+  };
+
+  const rowMap = Object.fromEntries(WEIGHT_MATRIX.map(r => [r.id, r]));
+  wmEl.addEventListener('mouseover', e => {
+    const cell = e.target.closest('[data-row]');
+    if (!cell) return;
+    const r = rowMap[cell.dataset.row];
+    setGroupHighlight(r.group, r.id);
+    wmNote.innerHTML = `<b>${r.name}:</b> ${r.note}`;
+  });
+  wmEl.addEventListener('mousemove', e => {
+    const cell = e.target.closest('.wm-cell[data-tip]');
+    if (cell) showTip(cell, e.clientX, e.clientY); else tip.hidden = true;
+  });
+  wmEl.addEventListener('mouseleave', () => {
+    setGroupHighlight(null, null);
+    tip.hidden = true;
+  });
+  wmEl.addEventListener('click', e => {
+    const cell = e.target.closest('[data-row]');
+    if (!cell) return;
+    const idx = PAIRS.findIndex(p => p.id === cell.dataset.row);
+    if (idx >= 0) showPair(idx);
+  });
+
+  document.querySelectorAll('#recipe-cards .recipe-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      setGroupHighlight(card.dataset.group, null);
+      const names = WEIGHT_MATRIX.filter(r => r.group === card.dataset.group).map(r => r.name).join(', ');
+      wmNote.innerHTML = `<b>Highlighted:</b> ${names}`;
+    });
+    card.addEventListener('mouseleave', () => setGroupHighlight(null, null));
+  });
+}
 
 // =========================================================================
 // 5. INTERACTIVE FINDINGS CHARTS (BREAKDOWN & PATTERNS)
@@ -624,8 +745,8 @@ function renderArchetypes() {
 
   ARCHETYPES.forEach((a, i) => {
     const y = rowY(i);
-    const fDrop = (a.fL0 - a.fFull).toFixed(1);
-    const oDrop = (a.oL0 - a.oFull).toFixed(1);
+    const fDrop = Math.round(a.fL0 - a.fFull);
+    const oDrop = Math.round(a.oL0 - a.oFull);
     const tipTxt = `${a.name} (${a.meta}) · Frontier: ${a.fL0}% → ${a.fFull}% (−${fDrop} pp, VG +${a.fVg}) · Open-wt: ${a.oL0}% → ${a.oFull}% (−${oDrop} pp, VG +${a.oVg})`;
 
     svg += `<g class="arch-row" tabindex="0" data-tip="${tipTxt}">` +
@@ -691,9 +812,9 @@ function renderOncology() {
       const segs = ONCO_CATS.map(([key, label, color, isLight]) => {
         const v = r[key];
         const sCls = ['seg', isLight ? 'seg-light' : '', oncoFocus === key ? 'is-focused' : ''].filter(Boolean).join(' ');
-        const tipTxt = `${r.name} · ${label}: ${v.toFixed(1)}% (Benign false-malignant: ${r.fMal.toFixed(1)}%)`;
+        const tipTxt = `${r.name} · ${label}: ${Math.round(v)}% (Benign false-malignant: ${Math.round(r.fMal)}%)`;
         return `<div class="${sCls}" data-onco-cat="${key}" tabindex="0" style="flex:${v} 0 0;background:${color}" ` +
-          `data-tip="${tipTxt}">${v >= 14 ? v.toFixed(1) + '%' : ''}</div>`;
+          `data-tip="${tipTxt}">${v >= 14 ? Math.round(v) + '%' : ''}</div>`;
       }).join('');
 
       const callout = r.callout ? `<span class="onco-callout">${r.callout}</span>` : '';
@@ -750,7 +871,7 @@ function renderPatterns() {
     `<li><i style="background:#1b4965;border-radius:50%"></i>Frontier (6)</li>` +
     `<li><i style="background:#3b82b6"></i>General open (6)</li>` +
     `<li><i style="background:#d48024;transform:rotate(45deg) scale(.82)"></i>Medical open (8)</li>` +
-    `<li><i style="background:#1b4965;height:3px;border-radius:1px"></i>Non-med fit (R² = 0.990)</li>`;
+    `<li><i style="background:#1b4965;height:3px;border-radius:1px"></i>Non-med trend</li>`;
 
   document.querySelector('#delta-legend').innerHTML =
     `<li><i style="background:#d48024;transform:rotate(45deg) scale(.82)"></i>SFT / PT (5)</li>` +
@@ -795,10 +916,10 @@ function renderPatterns() {
   // Points
   MODELS.forEach(m => {
     const cx = sx(m.mcq), cy = sy(m.full);
-    const resid = m.full - (OLS_SLOPE * m.mcq + OLS_INTERCEPT);
+    const resid = Math.round(m.full - (OLS_SLOPE * m.mcq + OLS_INTERCEPT));
     const pair = PAIR_BY_MED[m.name];
-    const extra = pair ? ` · Paired DiD ${pair.did >= 0 ? '+' : ''}${pair.did.toFixed(2)} pp` : '';
-    const tipTxt = `${m.name} · Open ${m.full.toFixed(1)}%, MCQ ${m.mcq.toFixed(1)}% (vs. trend ${resid >= 0 ? '+' : ''}${resid.toFixed(1)} pp${extra})`;
+    const extra = pair ? ` · Paired DiD ${pair.did >= 0 ? '+' : ''}${Math.round(pair.did)} pp` : '';
+    const tipTxt = `${m.name} · Open ${Math.round(m.full)}%, MCQ ${Math.round(m.mcq)}% (vs. trend ${resid >= 0 ? '+' : ''}${resid} pp${extra})`;
     const dataAttr = `data-model="${m.name}" ${pair ? `data-pair-med="${m.name}"` : ''} data-tip="${tipTxt}"`;
 
     if (m.tier === 'frontier') {
@@ -850,7 +971,7 @@ function renderPatterns() {
 
   MED_PAIRS.forEach(p => {
     const cx = dx(p.dVg), cy = dy(p.dOpen);
-    const tipTxt = `${p.base} → ${p.med} · Open ΔL2: ${p.dOpen >= 0 ? '+' : ''}${p.dOpen.toFixed(1)} pp ${p.openCi} · Closed ΔL2 VG: ${p.dVg >= 0 ? '+' : ''}${p.dVg.toFixed(1)} pp ${p.vgCi} · Format DiD: +${p.did.toFixed(2)} pp`;
+    const tipTxt = `${p.base} → ${p.med} · Open ΔL2: ${p.dOpen >= 0 ? '+' : ''}${Math.round(p.dOpen)} pp ${p.openCi} · Closed ΔL2 VG: ${p.dVg >= 0 ? '+' : ''}${Math.round(p.dVg)} pp ${p.vgCi} · Format DiD: +${Math.round(p.did)} pp`;
     const attr = `data-pair-med="${p.med}" data-tip="${tipTxt}"`;
     if (p.recipe === 'sft') {
       dSvg += `<polygon class="pt-dot" points="${cx.toFixed(1)},${(cy - 6.8).toFixed(1)} ${(cx + 6.8).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + 6.8).toFixed(1)} ${(cx - 6.8).toFixed(1)},${cy.toFixed(1)}" fill="#d48024" stroke="#fff" stroke-width="1.6" ${attr}/>`;
@@ -949,7 +1070,9 @@ copyBtn.addEventListener('click', async () => {
 
 // Initialize
 renderBoard();
+selectProbeStage('vit');
 showPair(0);
+renderWeightMatrix();
 playStagedReveal();
 showCase(0);
 startCaseCycle();
