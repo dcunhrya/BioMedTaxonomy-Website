@@ -81,6 +81,26 @@ section:last-of-type { border-bottom: 0; }
   margin-bottom: .7rem;
 }
 .section-sub { color: var(--muted); font-size: .98rem; margin: 0; }
+.section-tldr {
+  display: inline-block;
+  margin: .6rem auto 0;
+  padding: .42rem .9rem;
+  background: var(--navy-tint);
+  border-left: 3px solid var(--navy);
+  border-radius: 0 8px 8px 0;
+  font-size: .88rem;
+  color: var(--ink-soft);
+}
+.section-tldr strong, .panel-tldr strong { color: var(--navy); }
+.panel-tldr {
+  margin: 0 0 .9rem;
+  padding: .48rem .85rem;
+  background: var(--navy-tint);
+  border-left: 3px solid var(--navy);
+  border-radius: 0 8px 8px 0;
+  font-size: .86rem;
+  color: var(--ink-soft);
+}
 .lead { color: var(--muted); font-size: .94rem; margin: 0 0 1rem; }
 .note { color: var(--muted); font-size: .82rem; margin: .65rem 0 0; line-height: 1.5; }
 .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
