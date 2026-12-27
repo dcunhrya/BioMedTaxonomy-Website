@@ -3,8 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="BioMedTaxonomy: localizing visual perception errors in vision-language models across biomedical hierarchies.">
-  <title>BioMedTaxonomy: Localizing Visual Perception Errors in Vision-Language Models</title>
+  <meta name="description" content="BioMedTaxonomy-Bench: localizing visual perception errors in vision-language models across 51 biomedical hierarchies.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BioMedTaxonomy-Bench: Localizing Visual Perception Errors in Vision-Language Models">
+  <meta property="og:description" content="2,231 clinical images across 51 diagnostic hierarchies and 11 modalities, paired with BioMed-Jev to localize where VLMs break down from coarse categories to fine subtypes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BioMedTaxonomy-Bench: Localizing Visual Perception Errors in VLMs">
+  <meta name="twitter:description" content="Localizing where vision-language models break down across 51 clinical diagnostic hierarchies.">
+  <title>BioMedTaxonomy-Bench: Localizing Visual Perception Errors in Vision-Language Models</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +37,7 @@
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1><span class="accent">BioMedTaxonomy</span>: Localizing Visual Perception Errors in Vision-Language Models</h1>
+    <h1><span class="accent">BioMedTaxonomy-Bench</span>: Localizing Visual Perception Errors in Vision-Language Models</h1>
     <p class="authors">
       <span>Ryan D'Cunha</span>
       <span>Alejandro Lozano</span>
@@ -41,11 +47,11 @@
     <div class="buttons">
       <span class="button is-disabled" aria-disabled="true">Paper (coming soon)</span>
       <a class="button" href="https://github.com/dcunhrya/biomedtaxonomy-bench">Code</a>
-      <a class="button" href="https://huggingface.co/datasets/mmbu/BioMedTaxonomy">Dataset</a>
+      <a class="button" href="https://huggingface.co/datasets/mmbu/BioMedTaxonomy-Bench">Dataset</a>
       <a class="button" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
       <a class="button" href="#bibtex">BibTeX</a>
     </div>
-    <p class="tldr"><strong>TL;DR.</strong> <strong>BioMedTaxonomy</strong> localizes visual errors across 51 clinical hierarchies. VLMs nail coarse categories yet guess wrong fine subtypes, medical tuning shifts toward MCQ, and probes show fine features reach the final token without surfacing in open generation.</p>
+    <p class="tldr"><strong>TL;DR.</strong> <strong>BioMedTaxonomy-Bench</strong> localizes visual errors across 51 clinical hierarchies. VLMs nail coarse categories yet guess wrong fine subtypes, medical tuning shifts toward MCQ, and probes show fine features reach the final token without surfacing in open generation.</p>
     <dl class="stats">
       <div><dt>images</dt><dd>2,231</dd></div>
       <div><dt>scored positions</dt><dd>5,381</dd></div>
@@ -367,7 +373,7 @@
     </div>
     <div class="abstract-body">
       <p>Image understanding requires starting from coarse features and then moving to fine-grained morphologies. However, multimodal benchmarks collapse perception into one flat score, hiding where models break down and how they fail. Biomedicine already has the structure such an evaluation needs: expert-curated diagnostic hierarchies fix the correct answer at every level of granularity.</p>
-      <p>We introduce <strong>BioMedTaxonomy</strong>, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus <strong>BioMed-Jev</strong>, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
+      <p>We introduce <strong>BioMedTaxonomy-Bench</strong>, spanning 2,231 images across 51 clinical taxonomies and 11 modalities with paired open-ended and sibling-only multiple-choice ladders, plus <strong>BioMed-Jev</strong>, a 4B local decision model matching frontier consensus that maps open answers onto the taxonomies to localize failure modes. Across 20 frontier, general, and matched medical VLMs, scaling cuts coarse errors but leaves fine perception weak and over-specific. Claude Opus 5.6 performs best but drops from 73% coarse to 48% fine accuracy. 80–98% of post-coarse misses are wrong-sibling guesses rather than safe stops, and 22–31% of confirmed cancers are called benign by frontier models. Of the eight medically adapted models, only one (Lingshu-32B) significantly beats its base model on fine open perception while three significantly regress, and all eight shift relative accuracy toward guided multiple choice. Linear probes, zero-shot native constrained decoding, and weight comparisons show fine-grained visual distinctions still reach the final token in larger backbones, but free open generation fails to surface them.</p>
     </div>
   </div>
 </section>
@@ -409,7 +415,10 @@
     <div class="section-head compact-head">
       <span class="section-kicker">Qualitative Diagnosis</span>
       <h2>Examples and failure modes</h2>
-      <p class="section-sub">Auto-cycling through four localized failure modes. Click any thumbnail below to jump, or click the scan to zoom.</p>
+      <div class="examples-subrow">
+        <p class="section-sub">Click any thumbnail below to jump, or click the scan to zoom.</p>
+        <button type="button" class="play-btn" id="case-play">Pause</button>
+      </div>
     </div>
 
     <div class="case-deck" id="case-deck">
@@ -640,7 +649,7 @@
         </table>
       </div>
     </div>
-    <p class="note">All values are percentages across 2,231 ladders (L2 on 978 three-level items; False-benign on 314 confirmed malignancies, lower is better). Hover any bar segment for exact shares.</p>
+    <p class="note">All values are rounded percentages across 2,231 ladders (L2 on 978 three-level items; False-benign on 314 confirmed malignancies, lower is better). Hover any bar segment for breakdown shares.</p>
     <div id="tip" class="tip" hidden></div>
   </div>
 </section>
@@ -773,7 +782,7 @@
       <div class="probe-card">
         <div class="pm-head compact">
           <h3>Weight-shift matrix</h3>
-          <span class="pm-meta">Red = frozen 0°</span>
+          <span class="pm-meta">Click a row to compare · Red = frozen 0°</span>
         </div>
         <div id="weight-matrix"></div>
         <div class="matrix-scale" aria-hidden="true">
@@ -917,7 +926,7 @@
       <button type="button" class="button secondary" id="copy">Copy</button>
     </div>
 <pre id="bib">@misc{dcunha2026biomedtaxonomy,
-  title  = {BioMedTaxonomy: Localizing Visual Perception Errors
+  title  = {BioMedTaxonomy-Bench: Localizing Visual Perception Errors
             in Vision-Language Models},
   author = {D'Cunha, Ryan and Lozano, Alejandro and Yeung-Levy, Serena},
   year   = {2026},

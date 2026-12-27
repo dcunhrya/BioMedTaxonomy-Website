@@ -689,6 +689,9 @@ h1 {
 /* =========================================================================
    EXAMPLES & FAILURES: COMPACT SINGLE-ROW AUTO-ROTATING SHOWCASE
    ========================================================================= */
+.examples-subrow {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem;
+}
 .case-deck {
   background: var(--white);
   border: 1px solid var(--line);
@@ -776,7 +779,7 @@ h1 {
 }
 .case-pick[aria-selected="true"] .case-prog {
   width: 100%;
-  transition: width 4.8s linear;
+  transition: width 6.8s linear;
 }
 .case-deck.is-paused .case-pick[aria-selected="true"] .case-prog {
   transition: none;
@@ -1023,11 +1026,20 @@ table#board {
 #trace-chart text { font: 12px "Inter", system-ui, sans-serif; fill: var(--muted); }
 #trace-chart .val { fill: var(--ink); font-weight: 700; font-size: 12px; }
 #trace-chart polyline { stroke-dasharray: 800; animation: drawLine .7s ease-out; }
+#trace-chart .stage-hi { fill: var(--navy-tint); opacity: 0; transition: opacity .18s; }
+#trace-chart .stage-hi.is-lit { opacity: 1; }
 @keyframes drawLine { from { stroke-dashoffset: 800; } to { stroke-dashoffset: 0; } }
 
 .output-inline {
   display: grid; grid-template-columns: 1fr 1fr; gap: .6rem;
   margin-top: .5rem; padding-top: .65rem; border-top: 1px solid var(--line);
+  border-radius: 10px;
+  transition: box-shadow .18s, background .18s;
+}
+.output-inline.is-lit {
+  background: var(--amber-tint);
+  box-shadow: 0 0 0 2px rgba(212, 128, 36, 0.35);
+  padding: .65rem;
 }
 .out-block {
   background: var(--surface); border: 1px solid var(--line);

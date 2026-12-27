@@ -17,19 +17,20 @@ function renderBoard() {
 
   const best = {};
   for (const k of COLUMNS) {
-    best[k] = (k === 'falseBenign' ? Math.min : Math.max)(...shown.map(m => m[k]));
+    best[k] = (k === 'falseBenign' ? Math.min : Math.max)(...shown.map(m => Math.round(m[k])));
   }
 
   const tbody = document.querySelector('#board tbody');
   tbody.innerHTML = shown.map(m => {
     const vals = { ...m, rest: +(m.off + m.hedged).toFixed(1) };
     const cells = COLUMNS.map(k => {
+      const rounded = Math.round(m[k]);
       const cls = [
         k === 'full' ? 'col-full' : '',
         k === 'falseBenign' ? 'col-benign' : '',
-        m[k] === best[k] ? 'best' : '',
+        rounded === best[k] ? 'best' : '',
       ].filter(Boolean).join(' ');
-      return `<td class="${cls}">${Math.round(m[k])}</td>`;
+      return `<td class="${cls}">${rounded}</td>`;
     }).join('');
 
     const bar = OUTCOMES.map(([key, label, color, isLight]) => {
@@ -171,7 +172,7 @@ const arr23 = document.querySelector('#arr-23');
 const arr34 = document.querySelector('#arr-34');
 const atlasCt = document.querySelector('#atlas-ct');
 
-let curAnswer = 0, rafId = 0, cycleTimer = 0, phaseTimers = [], revealTimers = [], playing = !reducedMotion;
+let curAnswer = 0, rafId = 0, cycleTimer = 0, phaseTimers = [], revealTimers = [], playing = !reducedMotion, pullHoverPaused = false;
 
 function clearRevealTimers() {
   revealTimers.forEach(t => clearTimeout(t));
@@ -413,13 +414,34 @@ document.querySelectorAll('.tn[data-node]').forEach(node => {
   });
 });
 
+pullShell.addEventListener('mouseenter', () => {
+  if (!playing) return;
+  pullHoverPaused = true;
+  clearInterval(cycleTimer);
+  if (pullShell.classList.contains('is-staging')) {
+    revealAllPanelsNow();
+    runPullFlow(curAnswer, false);
+  }
+});
+pullShell.addEventListener('mouseleave', () => {
+  if (pullHoverPaused && playing) {
+    pullHoverPaused = false;
+    setPlaying(true);
+  }
+});
+
 // =========================================================================
 // 2B. AUTO-ROTATING SINGLE-ROW EXAMPLES SHOWCASE
 // =========================================================================
 const caseDeck = document.querySelector('#case-deck');
 const casePanes = [...document.querySelectorAll('.case-pane')];
 const casePicks = [...document.querySelectorAll('.case-pick')];
-let curCase = 0, caseTimer = 0, casePausedByUser = false;
+const casePlayBtn = document.querySelector('#case-play');
+let curCase = 0, caseTimer = 0, casePausedByUser = reducedMotion;
+
+function updateCasePlayBtn() {
+  if (casePlayBtn) casePlayBtn.textContent = casePausedByUser ? 'Play' : 'Pause';
+}
 
 function showCase(index) {
   curCase = index;
@@ -443,16 +465,31 @@ function showCase(index) {
 
 function startCaseCycle() {
   clearInterval(caseTimer);
+  updateCasePlayBtn();
   if (reducedMotion || casePausedByUser) return;
   caseDeck.classList.remove('is-paused');
-  caseTimer = setInterval(() => showCase((curCase + 1) % casePanes.length), 4800);
+  caseTimer = setInterval(() => showCase((curCase + 1) % casePanes.length), 6800);
 }
+
+casePlayBtn?.addEventListener('click', () => {
+  casePausedByUser = !casePausedByUser;
+  if (casePausedByUser) {
+    clearInterval(caseTimer);
+    caseDeck.classList.add('is-paused');
+    showCase(curCase);
+  } else {
+    showCase(curCase);
+    startCaseCycle();
+  }
+  updateCasePlayBtn();
+});
 
 casePicks.forEach(btn => {
   btn.addEventListener('click', () => {
     casePausedByUser = true;
     clearInterval(caseTimer);
     caseDeck.classList.add('is-paused');
+    updateCasePlayBtn();
     showCase(Number(btn.dataset.pick));
   });
 });
@@ -472,8 +509,17 @@ caseDeck.addEventListener('mouseleave', () => {
 // =========================================================================
 const psBarProbe = document.querySelector('#ps-bar-probe');
 const psBarZero = document.querySelector('#ps-bar-zero');
+let activeProbeStage = 'vit';
 
-function selectProbeStage(id) {
+function syncStageHighlight(id, showBelow) {
+  document.querySelectorAll('#trace-chart .stage-hi').forEach(r => {
+    r.classList.toggle('is-lit', showBelow && r.dataset.pstage === id);
+  });
+  document.querySelector('#said')?.classList.toggle('is-lit', showBelow && id === 'head');
+}
+
+function selectProbeStage(id, showBelow = false) {
+  activeProbeStage = id;
   document.querySelectorAll('#probe-schem .svg-stage').forEach(el => {
     el.classList.toggle('is-active', el.dataset.stage === id);
   });
@@ -483,14 +529,18 @@ function selectProbeStage(id) {
   const isHead = id === 'head';
   psBarProbe.setAttribute('stroke-width', isHead ? '1.2' : '2.2');
   psBarZero.setAttribute('stroke-width', isHead ? '2.4' : '1.4');
+  syncStageHighlight(id, showBelow);
 }
 document.querySelectorAll('#probe-schem .svg-stage').forEach(el => {
-  const act = () => selectProbeStage(el.dataset.stage);
+  const act = () => selectProbeStage(el.dataset.stage, true);
   el.addEventListener('click', act);
   el.addEventListener('mouseenter', act);
   el.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); }
   });
+});
+document.querySelector('#probe-schem').addEventListener('mouseleave', () => {
+  syncStageHighlight(activeProbeStage, false);
 });
 
 const BASE_COLOR = '#3b82b6';
@@ -508,7 +558,11 @@ function showPair(index) {
   const y = lift => 210 - (lift / 26) * 180;
   const clipLift = BIOMEDCLIP_L2 - CHANCE_L2; // +21 pp
 
+  const stageIds = ['vit', 'img', 'last'];
   let svg = '<svg viewBox="0 0 536 244" role="img" aria-label="4-shot linear probe lift over chance across stages">';
+  xs.forEach((xPos, i) => {
+    svg += `<rect class="stage-hi" data-pstage="${stageIds[i]}" x="${xPos - 28}" y="14" width="56" height="202" rx="8"/>`;
+  });
   for (const v of [0, 10, 20]) {
     svg += `<line x1="42" x2="424" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3"' : ''}/>` +
       `<text x="34" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : '+' + v}</text>`;
