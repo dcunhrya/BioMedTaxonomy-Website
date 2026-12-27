@@ -45,7 +45,7 @@
       <a class="button secondary" href="https://huggingface.co/mmbu/BioMed-Jev">BioMed-Jev weights</a>
       <a class="button secondary" href="#bibtex">BibTeX</a>
     </div>
-    <p class="tldr"><strong>TL;DR.</strong> Models often see more than they say. Linear probes recover fine-grained distinctions all the way to the final token, yet free-form answers miss them and guess wrong subtypes instead of stopping safely—and medical post-training does not fix this. <a href="#probing">Jump to probing →</a></p>
+    <p class="tldr"><strong>TL;DR.</strong> <strong>BioMedTaxonomy</strong> localizes where VLMs break down from coarse categories to fine clinical subtypes across 51 expert hierarchies. Scaling cuts coarse errors but leaves fine open perception fragile and over-specific, medical post-training shifts accuracy toward MCQ rather than open recognition, and linear probes show fine visual features still reach the final token—free generation just fails to surface them.</p>
     <dl class="stats">
       <div><dt>images</dt><dd>2,231</dd></div>
       <div><dt>scored positions</dt><dd>5,381</dd></div>
@@ -659,9 +659,9 @@
 
     <!-- 1. Interactive Figure 4(a) SVG Diagram -->
     <div class="probe-diagram-card">
-      <svg class="probe-svg" id="probe-schem" viewBox="0 0 920 176" role="img" aria-label="Interactive diagram of 4-shot linear probes versus zero-shot LM head readout">
+      <svg class="probe-svg" id="probe-schem" viewBox="0 0 920 162" role="img" aria-label="Interactive diagram of 4-shot linear probes versus zero-shot LM head readout">
         <defs>
-          <clipPath id="cxr-clip"><rect x="18" y="14" width="66" height="66" rx="8"/></clipPath>
+          <clipPath id="cxr-clip"><rect x="18" y="12" width="66" height="66" rx="8"/></clipPath>
           <marker id="ps-arr-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 1.5 L8.5 5 L0 8.5 Z" fill="#94a3b8"/>
           </marker>
@@ -674,92 +674,87 @@
         </defs>
 
         <!-- Input Image + BiomedCLIP baseline -->
-        <image href="images/atlas/cxr.jpg" x="18" y="14" width="66" height="66" clip-path="url(#cxr-clip)" preserveAspectRatio="xMidYMid slice"/>
-        <rect x="18" y="14" width="66" height="66" rx="8" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
-        <text x="51" y="95" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b">Image</text>
-        <line x1="51" y1="101" x2="51" y2="120" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 2.5" marker-end="url(#ps-arr-head)"/>
-        <rect x="8" y="124" width="86" height="40" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3.5 2.5"/>
-        <text x="51" y="141" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">BiomedCLIP</text>
-        <text x="51" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">+21 pp</text>
+        <image href="images/atlas/cxr.jpg" x="18" y="12" width="66" height="66" clip-path="url(#cxr-clip)" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="18" y="12" width="66" height="66" rx="8" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="51" y1="84" x2="51" y2="112" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 2.5" marker-end="url(#ps-arr-head)"/>
+        <rect x="8" y="118" width="86" height="32" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3.5 2.5"/>
+        <text x="51" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">CLIP <tspan fill="#1e293b">+21</tspan></text>
 
         <!-- Backbone flow arrows -->
-        <line x1="90" y1="47" x2="128" y2="47" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ps-arr-head)"/>
-        <line x1="274" y1="47" x2="310" y2="47" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ps-arr-head)"/>
-        <line x1="678" y1="47" x2="722" y2="47" stroke="#b8433e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#ps-arr-brick)"/>
-        <circle cx="699" cy="47" r="9.5" fill="#fdf2f2" stroke="#e6b4b2" stroke-width="1.2"/>
-        <text x="699" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#b8433e">✗</text>
+        <line x1="90" y1="45" x2="128" y2="45" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ps-arr-head)"/>
+        <line x1="274" y1="45" x2="310" y2="45" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ps-arr-head)"/>
+        <line x1="678" y1="45" x2="722" y2="45" stroke="#b8433e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#ps-arr-brick)"/>
+        <circle cx="699" cy="45" r="9.5" fill="#fdf2f2" stroke="#e6b4b2" stroke-width="1.2"/>
+        <text x="699" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#b8433e">✗</text>
 
         <!-- Stage 1: ViT -->
         <g class="svg-stage is-active" data-stage="vit" role="button" tabindex="0">
-          <rect class="st-box" x="134" y="12" width="136" height="80" rx="10" fill="#eff6fc" stroke="#3b82b6" stroke-width="1.8"/>
-          <circle cx="148" cy="12" r="9" fill="#3b82b6"/>
-          <text x="148" y="15.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text>
-          <text x="202" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">ViT</text>
-          <!-- 3x3 patch grid -->
-          <g transform="translate(185 36)">
+          <rect class="st-box" x="134" y="10" width="136" height="78" rx="10" fill="#eff6fc" stroke="#3b82b6" stroke-width="1.8"/>
+          <circle cx="148" cy="10" r="9" fill="#3b82b6"/>
+          <text x="148" y="13.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text>
+          <text x="202" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">ViT</text>
+          <g transform="translate(185 33)">
             <rect x="0" y="0" width="9.5" height="9.5" rx="1.5" fill="#93c5fd"/><rect x="12" y="0" width="9.5" height="9.5" rx="1.5" fill="#3b82b6"/><rect x="24" y="0" width="9.5" height="9.5" rx="1.5" fill="#bfdbfe"/>
             <rect x="0" y="12" width="9.5" height="9.5" rx="1.5" fill="#3b82b6"/><rect x="12" y="12" width="9.5" height="9.5" rx="1.5" fill="#1b4965"/><rect x="24" y="12" width="9.5" height="9.5" rx="1.5" fill="#60a5fa"/>
             <rect x="0" y="24" width="9.5" height="9.5" rx="1.5" fill="#bfdbfe"/><rect x="12" y="24" width="9.5" height="9.5" rx="1.5" fill="#60a5fa"/><rect x="24" y="24" width="9.5" height="9.5" rx="1.5" fill="#93c5fd"/>
           </g>
-          <text x="202" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#1b4965">+18 pp avg</text>
+          <text x="202" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="#1b4965">+18 pp</text>
         </g>
 
-        <!-- LLM Final Layer Container -->
-        <rect x="316" y="6" width="358" height="90" rx="12" fill="#f4faf8" stroke="#99cfc6" stroke-width="1.5"/>
-        <text x="495" y="21" text-anchor="middle" font-size="11" font-weight="700" fill="#2d8a7b">LLM (final layer)</text>
+        <!-- LLM Container -->
+        <rect x="316" y="4" width="358" height="88" rx="12" fill="#f4faf8" stroke="#99cfc6" stroke-width="1.5"/>
+        <text x="495" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#2d8a7b">LLM</text>
 
-        <!-- Stage 2: Image tokens -->
+        <!-- Stage 2: Img -->
         <g class="svg-stage" data-stage="img" role="button" tabindex="0">
-          <rect class="st-box" x="328" y="28" width="160" height="60" rx="8" fill="#fff" stroke="#b5ddd6" stroke-width="1.5"/>
-          <circle cx="340" cy="28" r="8.5" fill="#2d8a7b"/>
-          <text x="340" y="31.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">2</text>
-          <g transform="translate(362 39)">
+          <rect class="st-box" x="328" y="26" width="160" height="58" rx="8" fill="#fff" stroke="#b5ddd6" stroke-width="1.5"/>
+          <circle cx="340" cy="26" r="8.5" fill="#2d8a7b"/>
+          <text x="340" y="29.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">2</text>
+          <g transform="translate(362 36)">
             <rect x="0" y="0" width="11" height="19" rx="2" fill="#1b4965"/><rect x="14" y="0" width="11" height="19" rx="2" fill="#2d8a7b"/><rect x="28" y="0" width="11" height="19" rx="2" fill="#2d8a7b"/><rect x="42" y="0" width="11" height="19" rx="2" fill="#3b82b6"/>
             <rect x="59" y="0" width="11" height="19" rx="2" fill="#e2e8f0"/><rect x="73" y="0" width="11" height="19" rx="2" fill="#e2e8f0"/>
           </g>
-          <text x="408" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Img tokens · <tspan fill="#2d8a7b" font-weight="800">+17 pp</tspan></text>
+          <text x="408" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Img · <tspan fill="#2d8a7b" font-weight="800">+17 pp</tspan></text>
         </g>
 
-        <!-- Stage 3: Final token -->
+        <!-- Stage 3: Last -->
         <g class="svg-stage" data-stage="last" role="button" tabindex="0">
-          <rect class="st-box" x="502" y="28" width="160" height="60" rx="8" fill="#fff" stroke="#b5ddd6" stroke-width="1.5"/>
-          <circle cx="514" cy="28" r="8.5" fill="#2d8a7b"/>
-          <text x="514" y="31.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">3</text>
-          <g transform="translate(536 39)">
+          <rect class="st-box" x="502" y="26" width="160" height="58" rx="8" fill="#fff" stroke="#b5ddd6" stroke-width="1.5"/>
+          <circle cx="514" cy="26" r="8.5" fill="#2d8a7b"/>
+          <text x="514" y="29.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">3</text>
+          <g transform="translate(536 36)">
             <rect x="0" y="0" width="11" height="19" rx="2" fill="#cbd5e1"/><rect x="14" y="0" width="11" height="19" rx="2" fill="#cbd5e1"/><rect x="28" y="0" width="11" height="19" rx="2" fill="#cbd5e1"/><rect x="42" y="0" width="11" height="19" rx="2" fill="#cbd5e1"/>
             <rect x="59" y="0" width="11" height="19" rx="2" fill="#e2e8f0"/><rect x="73" y="0" width="11" height="19" rx="2" fill="#228b5d"/>
           </g>
-          <text x="582" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Final token · <tspan fill="#2d8a7b" font-weight="800">+18 pp</tspan></text>
+          <text x="582" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Last · <tspan fill="#2d8a7b" font-weight="800">+18 pp</tspan></text>
         </g>
 
         <!-- Stage 4: LM Head -->
         <g class="svg-stage" data-stage="head" role="button" tabindex="0">
-          <rect class="st-box" x="728" y="12" width="182" height="80" rx="10" fill="#fffaf5" stroke="#e5b983" stroke-width="1.8"/>
-          <circle cx="742" cy="12" r="9" fill="#d48024"/>
-          <text x="742" y="15.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">4</text>
-          <text x="819" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">LM Head</text>
-          <g transform="translate(778 39)">
+          <rect class="st-box" x="728" y="10" width="182" height="78" rx="10" fill="#fffaf5" stroke="#e5b983" stroke-width="1.8"/>
+          <circle cx="742" cy="10" r="9" fill="#d48024"/>
+          <text x="742" y="13.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">4</text>
+          <text x="819" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">LM Head</text>
+          <g transform="translate(778 36)">
             <rect x="0" y="0" width="34" height="6" rx="3" fill="#cbd5e1"/>
             <rect x="0" y="10" width="80" height="6" rx="3" fill="#d48024"/>
             <rect x="0" y="20" width="22" height="6" rx="3" fill="#cbd5e1"/>
           </g>
-          <text x="819" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#b8433e">12% open avg</text>
+          <text x="819" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="#b8433e">12% open</text>
         </g>
 
         <!-- Downward extraction arrows -->
-        <line class="st-arrow is-active" data-arrow="vit"  x1="202" y1="92" x2="202" y2="120" stroke="#2d8a7b" stroke-width="2" marker-end="url(#ps-arr-teal)"/>
-        <line class="st-arrow"           data-arrow="img"  x1="408" y1="88" x2="408" y2="120" stroke="#2d8a7b" stroke-width="2" marker-end="url(#ps-arr-teal)"/>
-        <line class="st-arrow"           data-arrow="last" x1="582" y1="88" x2="582" y2="120" stroke="#2d8a7b" stroke-width="2" marker-end="url(#ps-arr-teal)"/>
-        <line class="st-arrow"           data-arrow="head" x1="819" y1="92" x2="819" y2="120" stroke="#b8433e" stroke-width="2" marker-end="url(#ps-arr-brick)"/>
+        <line class="st-arrow is-active" data-arrow="vit"  x1="202" y1="88" x2="202" y2="114" stroke="#2d8a7b" stroke-width="2" marker-end="url(#ps-arr-teal)"/>
+        <line class="st-arrow"           data-arrow="img"  x1="408" y1="84" x2="408" y2="114" stroke="#2d8a7b" stroke-width="2" marker-end="url(#ps-arr-teal)"/>
+        <line class="st-arrow"           data-arrow="last" x1="582" y1="84" x2="582" y2="114" stroke="#2d8a7b" stroke-width="2" marker-end="url(#ps-arr-teal)"/>
+        <line class="st-arrow"           data-arrow="head" x1="819" y1="88" x2="819" y2="114" stroke="#b8433e" stroke-width="2" marker-end="url(#ps-arr-brick)"/>
 
-        <!-- Bottom Readout Bars -->
-        <rect id="ps-bar-probe" x="134" y="124" width="540" height="40" rx="9" fill="#eef7f5" stroke="#2d8a7b" stroke-width="1.6"/>
-        <text x="404" y="141" text-anchor="middle" font-size="12" font-weight="800" fill="#1b4965">4-Shot Linear Probe</text>
-        <text id="ps-bar-probe-sub" x="404" y="156" text-anchor="middle" font-size="10.5" fill="#475569">mean patch vector · +18 pp avg over 45% chance</text>
+        <!-- Bottom Readout Bars (1-line minimal) -->
+        <rect id="ps-bar-probe" x="134" y="118" width="540" height="32" rx="8" fill="#eef7f5" stroke="#2d8a7b" stroke-width="1.6"/>
+        <text id="ps-bar-probe-sub" x="404" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#1b4965">4-Shot Probe · ViT patches (+18 pp)</text>
 
-        <rect id="ps-bar-zero" x="728" y="124" width="182" height="40" rx="9" fill="#fdf2f2" stroke="#e6b4b2" stroke-width="1.5"/>
-        <text x="819" y="141" text-anchor="middle" font-size="12" font-weight="800" fill="#992e2a">Zero-Shot Output</text>
-        <text x="819" y="156" text-anchor="middle" font-size="10.5" fill="#64748b">no probe · +6 pp MCQ</text>
+        <rect id="ps-bar-zero" x="728" y="118" width="182" height="32" rx="8" fill="#fdf2f2" stroke="#e6b4b2" stroke-width="1.5"/>
+        <text x="819" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#992e2a">Zero-Shot Output</text>
       </svg>
     </div>
 

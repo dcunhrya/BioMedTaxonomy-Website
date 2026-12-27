@@ -465,10 +465,9 @@ caseDeck.addEventListener('mouseleave', () => {
 // 3. INTERACTIVE FIG 4A SVG DIAGRAM + SYNCED PROBE GRAPH & WEIGHT MATRIX
 // =========================================================================
 const STAGE_SUBS = {
-  vit:  'mean patch vector · +18 pp avg over 45% chance',
-  img:  'mean img vector · +17 pp avg over 45% chance',
-  last: 'last-token vector · +18 pp avg over 45% chance',
-  head: 'normal output (no probe) · 12% open L2 avg',
+  vit:  '4-Shot Probe · ViT patches (+18 pp)',
+  img:  '4-Shot Probe · Img tokens (+17 pp)',
+  last: '4-Shot Probe · Last token (+18 pp)',
 };
 const psBarProbe = document.querySelector('#ps-bar-probe');
 const psBarZero = document.querySelector('#ps-bar-zero');
