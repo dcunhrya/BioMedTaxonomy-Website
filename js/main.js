@@ -159,14 +159,72 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pullShell = document.querySelector('#pull-figure');
 const bead = document.querySelector('#tree-bead');
 const playBtn = document.querySelector('#play');
+const replayBtn = document.querySelector('#replay');
 const statusPill = document.querySelector('#status-pill');
 const statusText = document.querySelector('#status-text');
+const pf1 = document.querySelector('#pf-1');
+const pf2 = document.querySelector('#pf-2');
+const pf3 = document.querySelector('#pf-3');
+const pf4 = document.querySelector('#pf-4');
 const arr12 = document.querySelector('#arr-12');
 const arr23 = document.querySelector('#arr-23');
 const arr34 = document.querySelector('#arr-34');
 const atlasCt = document.querySelector('#atlas-ct');
 
-let curAnswer = 0, rafId = 0, cycleTimer = 0, phaseTimers = [], playing = !reducedMotion;
+let curAnswer = 0, rafId = 0, cycleTimer = 0, phaseTimers = [], revealTimers = [], playing = !reducedMotion;
+
+function clearRevealTimers() {
+  revealTimers.forEach(t => clearTimeout(t));
+  revealTimers = [];
+}
+
+function revealAllPanelsNow() {
+  clearRevealTimers();
+  pullShell.classList.remove('is-staging');
+  [pf1, arr12, pf2, arr23, pf3, arr34, pf4].forEach(el => el.classList.add('is-shown'));
+}
+
+function playStagedReveal() {
+  clearRevealTimers();
+  clearPhaseTimers();
+  clearInterval(cycleTimer);
+
+  if (reducedMotion) {
+    revealAllPanelsNow();
+    runPullFlow(0, false);
+    return;
+  }
+
+  pullShell.classList.add('is-staging');
+  [pf1, arr12, pf2, arr23, pf3, arr34, pf4].forEach(el => el.classList.remove('is-shown', 'is-active', 'is-lit', 'is-pulsing'));
+
+  // Step 1 (t = 0s): Panel 1 pops in
+  revealTimers.push(setTimeout(() => {
+    pf1.classList.add('is-shown', 'is-active');
+  }, 80));
+
+  // Step 2 (t = 1.0s): Arrow 1->2 and Panel 2 pop in
+  revealTimers.push(setTimeout(() => {
+    pf1.classList.remove('is-active');
+    arr12.classList.add('is-shown');
+    pulseArrow(arr12);
+    pf2.classList.add('is-shown', 'is-active');
+    atlasCt.classList.add('is-pulsing');
+  }, 1000));
+
+  // Step 3 (t = 2.0s): Panels 3 & 4 pop in together and trace the first answer
+  revealTimers.push(setTimeout(() => {
+    pf2.classList.remove('is-active');
+    atlasCt.classList.remove('is-pulsing');
+    arr23.classList.add('is-shown');
+    pf3.classList.add('is-shown');
+    arr34.classList.add('is-shown');
+    pf4.classList.add('is-shown');
+    pullShell.classList.remove('is-staging');
+    runPullFlow(0, false);
+    if (playing) setPlaying(true);
+  }, 2000));
+}
 
 function clearPhaseTimers() {
   phaseTimers.forEach(t => clearTimeout(t));
@@ -321,15 +379,25 @@ function setPlaying(val) {
   }
 }
 
-playBtn.addEventListener('click', () => setPlaying(!playing));
+playBtn.addEventListener('click', () => {
+  revealAllPanelsNow();
+  setPlaying(!playing);
+});
+replayBtn.addEventListener('click', () => {
+  playing = !reducedMotion;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  playStagedReveal();
+});
 document.querySelectorAll('.jev-row[data-answer]').forEach(btn => {
   btn.addEventListener('click', () => {
+    revealAllPanelsNow();
     setPlaying(false);
     runPullFlow(ANSWER_KEYS.indexOf(btn.dataset.answer), false);
   });
 });
 document.querySelectorAll('.tn[data-node]').forEach(node => {
   const activate = () => {
+    revealAllPanelsNow();
     setPlaying(false);
     runPullFlow(ANSWER_KEYS.indexOf(node.dataset.node), false);
   };
@@ -337,6 +405,60 @@ document.querySelectorAll('.tn[data-node]').forEach(node => {
   node.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
   });
+});
+
+// =========================================================================
+// 2B. AUTO-ROTATING SINGLE-ROW EXAMPLES SHOWCASE
+// =========================================================================
+const caseDeck = document.querySelector('#case-deck');
+const casePanes = [...document.querySelectorAll('.case-pane')];
+const casePicks = [...document.querySelectorAll('.case-pick')];
+let curCase = 0, caseTimer = 0, casePausedByUser = false;
+
+function showCase(index) {
+  curCase = index;
+  casePanes.forEach((pane, i) => { pane.hidden = i !== index; });
+  casePicks.forEach((btn, i) => {
+    btn.setAttribute('aria-selected', i === index);
+    const prog = btn.querySelector('.case-prog');
+    if (prog) {
+      prog.style.transition = 'none';
+      prog.style.width = '0';
+      if (i === index && !reducedMotion && !casePausedByUser) {
+        void prog.offsetWidth;
+        prog.style.transition = '';
+        prog.style.width = '';
+      } else if (i === index) {
+        prog.style.width = '100%';
+      }
+    }
+  });
+}
+
+function startCaseCycle() {
+  clearInterval(caseTimer);
+  if (reducedMotion || casePausedByUser) return;
+  caseDeck.classList.remove('is-paused');
+  caseTimer = setInterval(() => showCase((curCase + 1) % casePanes.length), 4800);
+}
+
+casePicks.forEach(btn => {
+  btn.addEventListener('click', () => {
+    casePausedByUser = true;
+    clearInterval(caseTimer);
+    caseDeck.classList.add('is-paused');
+    showCase(Number(btn.dataset.pick));
+  });
+});
+caseDeck.addEventListener('mouseenter', () => {
+  clearInterval(caseTimer);
+  caseDeck.classList.add('is-paused');
+});
+caseDeck.addEventListener('mouseleave', () => {
+  if (!casePausedByUser) {
+    showCase(curCase);
+    startCaseCycle();
+  }
 });
 
 // =========================================================================
@@ -828,8 +950,9 @@ copyBtn.addEventListener('click', async () => {
 // Initialize
 renderBoard();
 showPair(0);
-runPullFlow(0, true);
-setPlaying(playing);
+playStagedReveal();
+showCase(0);
+startCaseCycle();
 renderArchetypes();
 renderOncology();
 renderPatterns();
