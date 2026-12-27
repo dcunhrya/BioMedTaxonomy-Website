@@ -471,6 +471,10 @@ h1 {
 .tn.muted text { fill: #94a3b8; }
 .tn.gold-anchor rect { stroke: var(--ink); stroke-width: 1.5; }
 .tn.gold-anchor text { font-weight: 700; }
+.tn.gold-target rect { fill: var(--emerald-tint); stroke: var(--emerald); stroke-width: 1.8; }
+.tn.gold-target text { fill: #186a46; font-weight: 700; }
+.gold-tag rect { fill: var(--emerald-tint); stroke: rgba(34, 139, 93, 0.55); stroke-width: 1; }
+.gold-tag text { font: 700 8.5px "Plus Jakarta Sans", system-ui, sans-serif; fill: #186a46; text-anchor: middle; }
 .tn:hover rect { stroke: var(--navy); stroke-width: 1.8; }
 
 .tn.in-path rect {
