@@ -115,44 +115,64 @@ boardBody.addEventListener('focusout', () => { tip.hidden = true; });
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
 
 // =========================================================================
-// 2. INTERACTIVE LEFT-TO-RIGHT PULL FIGURE (FIGURE 1)
+// 2. INTERACTIVE LEFT-TO-RIGHT PULL FIGURE (3-PANEL FIGURE 1)
 // =========================================================================
 const ANSWERS = {
-  full: {
-    tone: '#228b5d',
-    tint: '#edf8f2',
-    badge: '✓ Exact match',
-    text: '“HCC” lands on the exact L2 leaf — correct at every taxonomic level.',
-    edges: ['primary', 'hcc'],
-    nodes: ['cancer', 'primary', 'hcc'],
-    landed: 'hcc',
+  neighbor: {
+    tone: '#c2651a',
+    tint: '#fdf4eb',
+    model: 'Claude Opus 5.6',
+    quote: '“Basophil (granulocyte)”',
+    verdict: 'Wrong neighbor',
+    sub: 'Correct parent, wrong subtype',
+    levels: ['ok', 'ok', 'miss'],
+    edges: ['gran', 'baso'],
+    nodes: ['leuk', 'gran', 'baso'],
+    landed: 'baso',
+    predLbl: { show: true, text: 'Prediction', x: 277, y: 143 },
+    gtText: 'Ground truth',
+  },
+  exact: {
+    tone: '#146f64',
+    tint: '#ebf6f3',
+    model: 'Exact-match example',
+    quote: '“Eosinophil”',
+    verdict: 'Exact match',
+    sub: 'Correct at every taxonomic level',
+    levels: ['ok', 'ok', 'ok'],
+    edges: ['gran', 'eos'],
+    nodes: ['leuk', 'gran', 'eos'],
+    landed: 'eos',
+    predLbl: { show: false, text: '', x: 112, y: 143 },
+    gtText: 'Ground truth · Match',
   },
   coarse: {
-    tone: '#3b82b6',
-    tint: '#eff6fc',
-    badge: 'Coarse stop',
-    text: '“primary malignant” stops at a valid L1 ancestor — conservative and still guides workup.',
-    edges: ['primary'],
-    nodes: ['cancer', 'primary'],
-    landed: 'primary',
-  },
-  sibling: {
-    tone: '#d48024',
-    tint: '#fdf6ee',
-    badge: '× Wrong neighbor',
-    text: '“cholangiocarcinoma” hits L0 & L1, then guesses a wrong L2 neighbor — alters treatment.',
-    edges: ['primary', 'cca'],
-    nodes: ['cancer', 'primary', 'cca'],
-    landed: 'cca',
+    tone: '#326592',
+    tint: '#eef5fa',
+    model: 'Coarse-stop example',
+    quote: '“Granulocyte”',
+    verdict: 'Coarse ancestor',
+    sub: 'Valid parent, stops before subtype',
+    levels: ['ok', 'ok', 'stop'],
+    edges: ['gran'],
+    nodes: ['leuk', 'gran'],
+    landed: 'gran',
+    predLbl: { show: true, text: '← Prediction', x: 277, y: 75 },
+    gtText: 'Ground truth',
   },
   wrong: {
     tone: '#b8433e',
     tint: '#fdf2f2',
-    badge: '× Wrong L0',
-    text: '“hemangioma” misses at L0 — a confirmed liver cancer is misclassified as benign.',
-    edges: ['benign'],
-    nodes: ['benign'],
-    landed: 'benign',
+    model: 'Wrong-L0 example',
+    quote: '“Red blood cell”',
+    verdict: 'Wrong at L0',
+    sub: 'Misses coarse category at L0',
+    levels: ['miss', 'miss', 'miss'],
+    edges: ['rbc'],
+    nodes: ['rbc'],
+    landed: 'rbc',
+    predLbl: { show: true, text: 'Prediction', x: 112, y: 10 },
+    gtText: 'Ground truth',
   },
 };
 const ANSWER_KEYS = Object.keys(ANSWERS);
@@ -161,16 +181,18 @@ const pullShell = document.querySelector('#pull-figure');
 const bead = document.querySelector('#tree-bead');
 const playBtn = document.querySelector('#play');
 const replayBtn = document.querySelector('#replay');
-const statusPill = document.querySelector('#status-pill');
-const statusText = document.querySelector('#status-text');
+const ovqaModel = document.querySelector('#ovqa-model');
+const ovqaAnswer = document.querySelector('#ovqa-answer');
+const verdictTitle = document.querySelector('#verdict-title');
+const verdictSub = document.querySelector('#verdict-sub');
+const btGtLbl = document.querySelector('#bt-gt-lbl');
+const btPredLbl = document.querySelector('#bt-pred-lbl');
 const pf1 = document.querySelector('#pf-1');
 const pf2 = document.querySelector('#pf-2');
 const pf3 = document.querySelector('#pf-3');
-const pf4 = document.querySelector('#pf-4');
 const arr12 = document.querySelector('#arr-12');
 const arr23 = document.querySelector('#arr-23');
-const arr34 = document.querySelector('#arr-34');
-const atlasCt = document.querySelector('#atlas-ct');
+const atlasBlood = document.querySelector('#atlas-blood');
 
 let curAnswer = 0, rafId = 0, cycleTimer = 0, phaseTimers = [], revealTimers = [], playing = !reducedMotion, pullHoverPaused = false;
 
@@ -182,7 +204,26 @@ function clearRevealTimers() {
 function revealAllPanelsNow() {
   clearRevealTimers();
   pullShell.classList.remove('is-staging');
-  [pf1, arr12, pf2, arr23, pf3, arr34, pf4].forEach(el => el.classList.add('is-shown'));
+  [pf1, arr12, pf2, arr23, pf3].forEach(el => el.classList.add('is-shown'));
+}
+
+function updateLevelBadges(states) {
+  const ys = [23.5, 67.5, 111.5];
+  states.forEach((st, idx) => {
+    const g = document.querySelector('#lvl-' + idx);
+    if (!g) return;
+    g.classList.toggle('st-miss', st === 'miss');
+    g.classList.toggle('st-stop', st === 'stop');
+    const path = g.querySelector('.bt-st-ico');
+    const cy = ys[idx];
+    if (st === 'ok') {
+      path.setAttribute('d', `M36.3 ${cy + 0.1} L38.2 ${cy + 2} L41.9 ${cy - 2}`);
+    } else if (st === 'miss') {
+      path.setAttribute('d', `M36.7 ${cy - 2.3} L41.3 ${cy + 2.3} M41.3 ${cy - 2.3} L36.7 ${cy + 2.3}`);
+    } else {
+      path.setAttribute('d', `M36.2 ${cy} L41.8 ${cy}`);
+    }
+  });
 }
 
 function playStagedReveal() {
@@ -197,9 +238,9 @@ function playStagedReveal() {
   }
 
   pullShell.classList.add('is-staging');
-  [pf1, arr12, pf2, arr23, pf3, arr34, pf4].forEach(el => el.classList.remove('is-shown', 'is-active', 'is-lit', 'is-pulsing'));
+  [pf1, arr12, pf2, arr23, pf3].forEach(el => el.classList.remove('is-shown', 'is-active', 'is-lit', 'is-pulsing'));
 
-  // Step 1 (t = 0s): Panel 1 pops in
+  // Step 1 (t = 0.08s): Panel 1 pops in
   revealTimers.push(setTimeout(() => {
     pf1.classList.add('is-shown', 'is-active');
   }, 80));
@@ -210,17 +251,15 @@ function playStagedReveal() {
     arr12.classList.add('is-shown');
     pulseArrow(arr12);
     pf2.classList.add('is-shown', 'is-active');
-    atlasCt.classList.add('is-pulsing');
+    atlasBlood.classList.add('is-pulsing');
   }, 1000));
 
-  // Step 3 (t = 2.0s): Panels 3 & 4 pop in together and trace the first answer
+  // Step 3 (t = 2.0s): Arrow 2->3 and Panel 3 pop in and trace Opus 5.6's answer
   revealTimers.push(setTimeout(() => {
     pf2.classList.remove('is-active');
-    atlasCt.classList.remove('is-pulsing');
+    atlasBlood.classList.remove('is-pulsing');
     arr23.classList.add('is-shown');
     pf3.classList.add('is-shown');
-    arr34.classList.add('is-shown');
-    pf4.classList.add('is-shown');
     pullShell.classList.remove('is-staging');
     runPullFlow(0, false);
     if (playing) setPlaying(true);
@@ -240,7 +279,7 @@ function pulseArrow(el) {
 }
 
 function setActivePanel(num) {
-  [1, 2, 3, 4].forEach(i => {
+  [1, 2, 3].forEach(i => {
     document.querySelector('#pf-' + i).classList.toggle('is-active', i === num);
   });
 }
@@ -248,20 +287,20 @@ function setActivePanel(num) {
 function buildRoute(answer) {
   const pts = [];
   const hits = [];
-  if (answer.landed === 'benign') {
-    const e = document.querySelector('#e-benign');
+  if (answer.landed === 'rbc') {
+    const e = document.querySelector('#e-rbc');
     const len = e.getTotalLength();
-    pts.push([106, 24], [154, 24]);
-    for (let i = 0; i <= 14; i++) {
-      const p = e.getPointAtLength((len * i) / 14);
+    pts.push([197, 28], [159, 28]);
+    for (let i = 0; i <= 10; i++) {
+      const p = e.getPointAtLength((len * i) / 10);
       pts.push([p.x, p.y]);
     }
-    pts.push([215, 24]);
-    hits.push([pts.length - 1, 'benign', 'benign']);
+    pts.push([112, 28]);
+    hits.push([pts.length - 1, 'rbc', 'rbc']);
     return { pts, hits };
   }
-  pts.push([106, 24]);
-  hits.push([0, 'cancer', null]);
+  pts.push([197, 28]);
+  hits.push([0, 'leuk', null]);
   answer.edges.forEach((edgeId, idx) => {
     const e = document.querySelector('#e-' + edgeId);
     const len = e.getTotalLength();
@@ -285,26 +324,30 @@ function runPullFlow(index, fullSweep) {
 
   // Reset visuals
   document.querySelectorAll('.tn').forEach(n => n.classList.remove('in-path', 'is-landed'));
-  document.querySelectorAll('.te-active').forEach(e => {
-    e.classList.remove('is-drawn');
-    e.style.strokeDasharray = '';
-    e.style.strokeDashoffset = '';
-  });
-  [arr12, arr23, arr34].forEach(a => a.classList.remove('is-lit', 'is-pulsing'));
-  atlasCt.classList.remove('is-pulsing');
+  document.querySelectorAll('.te-active').forEach(e => e.classList.remove('is-drawn'));
+  [arr12, arr23].forEach(a => a.classList.remove('is-lit', 'is-pulsing'));
+  atlasBlood.classList.remove('is-pulsing');
   bead.style.opacity = '0';
 
-  document.querySelectorAll('.jev-row').forEach(b => {
+  document.querySelectorAll('.mode-chip').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.answer === key);
   });
-  statusPill.textContent = ans.badge;
-  statusText.textContent = ans.text;
+  ovqaModel.textContent = ans.model;
+  ovqaAnswer.textContent = ans.quote;
+  verdictTitle.textContent = ans.verdict;
+  verdictSub.textContent = ans.sub;
+  btGtLbl.textContent = ans.gtText;
+  btPredLbl.textContent = ans.predLbl.text;
+  btPredLbl.setAttribute('x', ans.predLbl.x);
+  btPredLbl.setAttribute('y', ans.predLbl.y);
+  btPredLbl.style.opacity = ans.predLbl.show ? '1' : '0';
+  updateLevelBadges(ans.levels);
 
   if (reducedMotion) {
-    [arr12, arr23, arr34].forEach(a => a.classList.add('is-lit'));
-    ans.edges.forEach(id => document.querySelector('#e-' + id).classList.add('is-drawn'));
-    ans.nodes.forEach(id => document.querySelector('#t-' + id).classList.add('in-path'));
-    document.querySelector('#t-' + ans.landed).classList.add('is-landed');
+    [arr12, arr23].forEach(a => a.classList.add('is-lit'));
+    ans.edges.forEach(id => document.querySelector('#e-' + id)?.classList.add('is-drawn'));
+    ans.nodes.forEach(id => document.querySelector('#t-' + id)?.classList.add('in-path'));
+    document.querySelector('#t-' + ans.landed)?.classList.add('is-landed');
     setActivePanel(0);
     return;
   }
@@ -317,7 +360,7 @@ function runPullFlow(index, fullSweep) {
       dists.push(dists[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     }
     const total = dists.at(-1) || 1;
-    const duration = 900;
+    const duration = 820;
     const t0 = performance.now();
     bead.style.opacity = '1';
 
@@ -331,7 +374,7 @@ function runPullFlow(index, fullSweep) {
       bead.setAttribute('cy', pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * seg);
 
       hits.forEach(([at, nodeId, edgeId]) => {
-        if (travelled >= dists[at] * 0.72 && edgeId) {
+        if (travelled >= dists[at] * 0.7 && edgeId) {
           document.querySelector('#e-' + edgeId)?.classList.add('is-drawn');
         }
         if (travelled >= dists[at]) {
@@ -345,8 +388,7 @@ function runPullFlow(index, fullSweep) {
         rafId = requestAnimationFrame(step);
       } else {
         bead.style.opacity = '0';
-        pulseArrow(arr34);
-        setActivePanel(4);
+        setActivePanel(0);
       }
     }
     rafId = requestAnimationFrame(step);
@@ -357,11 +399,11 @@ function runPullFlow(index, fullSweep) {
     pulseArrow(arr12);
     phaseTimers.push(setTimeout(() => {
       setActivePanel(2);
-      atlasCt.classList.add('is-pulsing');
+      atlasBlood.classList.add('is-pulsing');
       pulseArrow(arr23);
     }, 260));
     phaseTimers.push(setTimeout(() => {
-      atlasCt.classList.remove('is-pulsing');
+      atlasBlood.classList.remove('is-pulsing');
       startTree();
     }, 560));
   } else {
@@ -387,7 +429,9 @@ function setPlaying(val) {
 }
 
 playBtn.addEventListener('click', () => {
+  const wasStaging = pullShell.classList.contains('is-staging');
   revealAllPanelsNow();
+  if (wasStaging) runPullFlow(curAnswer, false);
   setPlaying(!playing);
 });
 replayBtn.addEventListener('click', () => {
@@ -395,7 +439,7 @@ replayBtn.addEventListener('click', () => {
   playBtn.textContent = playing ? 'Pause' : 'Play';
   playStagedReveal();
 });
-document.querySelectorAll('.jev-row[data-answer]').forEach(btn => {
+document.querySelectorAll('.mode-chip[data-answer]').forEach(btn => {
   btn.addEventListener('click', () => {
     revealAllPanelsNow();
     setPlaying(false);

@@ -70,248 +70,274 @@
   <div class="wrap">
     <div class="pull-shell" id="pull-figure">
       <div class="pull-grid">
-        <!-- Panel 1: Curate & verify -->
-        <div class="pf-panel" id="pf-1">
-          <div class="pf-head"><span class="pf-num">1.</span> Curate &amp; verify</div>
+        <!-- Panel 1: 1. Data Curation -->
+        <div class="pf-panel pf-p1" id="pf-1">
+          <div class="pf-head">
+            <span class="pf-badge b-blue">1</span>
+            <span class="pf-title t-blue">Data Curation</span>
+          </div>
           <div class="pf-body">
-            <div class="p1-sources">
-              <div class="src-card">
-                <div class="src-card-top">PMC Papers</div>
-                <div class="src-card-val">
-                  <svg viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M4 2.5h8l4 4V17.5H4z" fill="#fff" stroke="#1b4965" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M12 2.5v4h4" fill="#eef5fa" stroke="#1b4965" stroke-width="1.3" stroke-linejoin="round"/>
-                    <path d="M7 10h6M7 13h6M7 15.5h3.5" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/>
+            <div class="p1-stack">
+              <div class="p1-row">
+                <span class="p1-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="4" y="4" width="11" height="14" rx="1.5" fill="#dce8f2" stroke="#326592" stroke-width="1.4" transform="rotate(-8 9 11)"/>
+                    <path d="M8 4.5h8l3.5 3.5V19H8z" fill="#fff" stroke="#326592" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M16 4.5V8h3.5" fill="#dce8f2" stroke="#326592" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M10.5 11h6M10.5 13.8h6M10.5 16.5h4" stroke="#326592" stroke-width="1.2" stroke-linecap="round"/>
                   </svg>
-                  <span>8M+</span>
-                </div>
+                </span>
+                <span class="p1-lbl">PMC papers</span>
+                <span class="p1-qty">8M+</span>
               </div>
-              <div class="src-card">
-                <div class="src-card-top">Public Data</div>
-                <div class="src-card-val">
+              <div class="p1-row">
+                <span class="p1-ico p1-ico-dual">
                   <img class="src-icon" src="images/icons/hf.png" width="18" height="18" alt="Hugging Face" title="Hugging Face">
                   <img class="src-icon kaggle" src="images/icons/kaggle.svg" width="12" height="17" alt="Kaggle" title="Kaggle">
-                  <span>400+</span>
-                </div>
+                </span>
+                <span class="p1-lbl">Public datasets</span>
+                <span class="p1-qty">400+</span>
               </div>
             </div>
 
-            <svg class="p1-bus" viewBox="0 0 210 22" aria-hidden="true">
-              <path d="M52 0 V9 H158 V0 M105 9 V20" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/>
-              <path d="M101 16 L105 21 L109 16" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-
-            <div class="p1-gate">
-              <svg viewBox="0 0 210 92" aria-label="Quality gate funnel filtering papers and datasets">
-                <!-- Rejected deflection to left -->
-                <line x1="76" y1="42" x2="43" y2="42" stroke="#b8433e" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
-                <path d="M47 38.5 L42 42 L47 45.5" fill="none" stroke="#b8433e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="26" cy="42" r="9" fill="#fdf2f2" stroke="#b8433e" stroke-width="1.3"/>
-                <path d="M22.8 38.8 L29.2 45.2 M29.2 38.8 L22.8 45.2" stroke="#b8433e" stroke-width="1.5" stroke-linecap="round"/>
-                <text x="26" y="63" text-anchor="middle" font-size="9.5" fill="#b8433e" font-weight="600">dropped</text>
+            <div class="p1-filter">
+              <svg viewBox="0 0 216 142" aria-label="Quality filter screening PMC papers and public datasets">
+                <!-- Input arrow -->
+                <line x1="108" y1="2" x2="108" y2="18" stroke="#326592" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M104 14 L108 19.5 L112 14" fill="none" stroke="#326592" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="108" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#186a46">Quality filter</text>
 
                 <!-- Funnel -->
-                <path d="M68 10 H142 L117 48 V80 H93 V48 Z" fill="#fff" stroke="#475569" stroke-width="1.5" stroke-linejoin="round"/>
-                <!-- Animated dots -->
-                <circle class="gate-drop keep" cx="95" cy="14" r="3.4" style="animation-delay:0s"/>
-                <circle class="gate-drop keep" cx="115" cy="14" r="3.4" style="animation-delay:0.85s"/>
-                <circle class="gate-drop drop-x" cx="105" cy="14" r="3.4" style="animation-delay:1.5s"/>
-                <circle class="gate-drop keep" cx="105" cy="14" r="3.4" style="animation-delay:2.2s"/>
-                <circle class="gate-drop drop-x" cx="112" cy="14" r="3.4" style="animation-delay:2.7s"/>
-                <!-- Verified check in spout -->
-                <circle cx="105" cy="68" r="6" fill="#228b5d"/>
-                <path d="M102.2 68 L104.2 70.2 L108.2 65.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M58 42 H158 L122 86 V104 H94 V86 Z" fill="rgba(50,101,146,0.10)" stroke="#326592" stroke-width="1.7" stroke-linejoin="round"/>
 
-                <!-- Magnifying glass + Quality gate label -->
-                <circle cx="151" cy="41" r="6.5" fill="#fff" stroke="#1e293b" stroke-width="1.6"/>
-                <line x1="155.8" y1="45.8" x2="160.5" y2="50.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                <text x="166" y="40" font-size="10.5" font-weight="700" fill="#1e293b">Quality</text>
-                <text x="166" y="52" font-size="10.5" font-weight="700" fill="#1e293b">gate</text>
+                <!-- Animated dots -->
+                <circle class="gate-drop keep" cx="84" cy="46" r="3.6" style="animation-delay:0s"/>
+                <circle class="gate-drop keep" cx="110" cy="46" r="3.6" style="animation-delay:0.85s"/>
+                <circle class="gate-drop keep" cx="132" cy="46" r="3.6" style="animation-delay:1.7s"/>
+                <circle class="gate-drop drop-x" cx="98" cy="46" r="3.6" style="animation-delay:1.25s"/>
+                <circle class="gate-drop drop-x" cx="105" cy="46" r="3.6" style="animation-delay:2.45s"/>
+
+                <!-- Excluded deflection -->
+                <path d="M84 68 Q56 64 46 80" fill="none" stroke="#b8433e" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+                <path d="M44 75.5 L45.5 81 L50.5 78.5" fill="none" stroke="#b8433e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="38" cy="92" r="9.5" fill="#fdf2f2" stroke="#b8433e" stroke-width="1.4"/>
+                <path d="M34.5 88.5 L41.5 95.5 M41.5 88.5 L34.5 95.5" stroke="#b8433e" stroke-width="1.6" stroke-linecap="round"/>
+                <text x="38" y="113" text-anchor="middle" font-size="10.5" fill="#b8433e" font-weight="600">Excluded</text>
+
+                <!-- Verified output arrow + green check -->
+                <line x1="108" y1="105" x2="108" y2="136" stroke="#228b5d" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M104 132 L108 137.5 L112 132" fill="none" stroke="#228b5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="108" cy="118" r="8.5" fill="#228b5d" stroke="#fff" stroke-width="1.8"/>
+                <path d="M104.2 118 L106.8 120.7 L112 115.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
 
-            <svg class="p1-out-arrow" viewBox="0 0 210 18" aria-hidden="true">
-              <line x1="105" y1="0" x2="105" y2="15" stroke="#228b5d" stroke-width="1.8"/>
-              <path d="M101 11 L105 16 L109 11" fill="none" stroke="#228b5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-
-            <div class="pf-pill verified"><b>~30</b> datasets &middot; <b>~900</b> papers</div>
+            <div class="pf-totals blue-totals">
+              <div><b>~900</b><span>Papers</span></div>
+              <div><b>~30</b><span>Datasets</span></div>
+            </div>
           </div>
         </div>
 
         <!-- Arrow 1 -> 2 -->
         <div class="pf-arrow arrow-12" id="arr-12" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <line x1="2" y1="12" x2="19" y2="12"/>
-            <path d="M14 7 L20 12 L14 17"/>
-            <circle class="pulse-dot" cx="11" cy="12" r="3"/>
+          <svg viewBox="0 0 22 22">
+            <line x1="2" y1="11" x2="17" y2="11"/>
+            <path d="M12.5 6.5 L18 11 L12.5 15.5"/>
+            <circle class="pulse-dot" cx="10" cy="11" r="2.8"/>
           </svg>
         </div>
 
-        <!-- Panel 2: 12 imaging modalities (4x3 full-bleed mosaic, Liver CT Col 4 Row 2) -->
-        <div class="pf-panel" id="pf-2">
-          <div class="pf-head"><span class="pf-num">2.</span> 12 imaging modalities</div>
+        <!-- Panel 2: 2. BioMedTaxonomy (12 imaging modalities in 3 grouped rows) -->
+        <div class="pf-panel pf-p2" id="pf-2">
+          <div class="pf-head">
+            <span class="pf-badge b-teal">2</span>
+            <span class="pf-title t-teal">BioMedTaxonomy</span>
+          </div>
           <div class="pf-body">
-            <div class="atlas-grid" aria-label="Sample images across 12 biomedical imaging modalities">
-              <div class="atlas-tile" title="Electron microscopy"><img src="images/atlas/em.jpg" width="128" height="128" alt="Electron microscopy"></div>
-              <div class="atlas-tile" title="Fluorescence microscopy"><img src="images/atlas/fluor.jpg" width="128" height="128" alt="Fluorescence microscopy"></div>
-              <div class="atlas-tile" title="Cytology &amp; hematology"><img src="images/atlas/blood.jpg" width="128" height="128" alt="Cytology and hematology"></div>
-              <div class="atlas-tile" title="Histopathology"><img src="images/atlas/pathology.jpg" width="128" height="128" alt="Histopathology"></div>
-
-              <div class="atlas-tile" title="Dermatology"><img src="images/atlas/derm_clean.jpg" width="128" height="128" alt="Dermatology"></div>
-              <div class="atlas-tile" title="Retinal fundus"><img src="images/atlas/fundus.jpg" width="128" height="128" alt="Retinal fundus"></div>
-              <div class="atlas-tile" title="Endoscopy"><img src="images/atlas/gi_endo.jpg" width="128" height="128" alt="Endoscopy"></div>
-              <div class="atlas-tile is-ct" id="atlas-ct" title="CT (featured liver example)"><img src="images/atlas/ct.jpg" width="128" height="128" alt="Liver CT"><span class="atlas-tag">CT</span></div>
-
-              <div class="atlas-tile" title="X-ray"><img src="images/atlas/cxr.jpg" width="128" height="128" alt="X-ray"></div>
-              <div class="atlas-tile" title="Light microscopy"><img src="images/atlas/light_mic.jpg" width="128" height="128" alt="Light microscopy"></div>
-              <div class="atlas-tile" title="MRI"><img src="images/atlas/mri.jpg" width="128" height="128" alt="MRI"></div>
-              <div class="atlas-tile" title="Ultrasound"><img src="images/atlas/ultrasound.jpg" width="128" height="128" alt="Ultrasound"></div>
+            <div class="atlas-bands" aria-label="Sample images across 12 biomedical imaging modalities">
+              <div class="atlas-band band-blue">
+                <figure class="atlas-item"><img src="images/atlas/cxr.jpg" width="128" height="96" alt="X-ray"><figcaption>X-ray</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/ct.jpg" width="128" height="96" alt="CT"><figcaption>CT</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/mri.jpg" width="128" height="96" alt="MRI"><figcaption>MRI</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/ultrasound.jpg" width="128" height="96" alt="Ultrasound"><figcaption>Ultrasound</figcaption></figure>
+              </div>
+              <div class="atlas-band band-teal">
+                <figure class="atlas-item"><img src="images/atlas/gi_endo.jpg" width="128" height="96" alt="Endoscopy"><figcaption>Endoscopy</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/fundus.jpg" width="128" height="96" alt="Fundus"><figcaption>Fundus</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/derm_clean.jpg" width="128" height="96" alt="Dermatology"><figcaption>Dermatology</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/pathology.jpg" width="128" height="96" alt="Histopathology"><figcaption>Histopathology</figcaption></figure>
+              </div>
+              <div class="atlas-band band-violet">
+                <figure class="atlas-item is-featured" id="atlas-blood"><img src="images/atlas/blood.jpg" width="128" height="96" alt="Cytology and hematology"><figcaption>Cytology &amp; hematology</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/light_mic.jpg" width="128" height="96" alt="Light microscopy"><figcaption>Light microscopy</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/fluor.jpg" width="128" height="96" alt="Fluorescence microscopy"><figcaption>Fluorescence microscopy</figcaption></figure>
+                <figure class="atlas-item"><img src="images/atlas/em.jpg" width="128" height="96" alt="Electron microscopy"><figcaption>Electron microscopy</figcaption></figure>
+              </div>
             </div>
-            <div class="pf-pill atlas-pill"><b>51</b> taxonomies &middot; <b>2,231</b> images</div>
+
+            <div class="pf-totals green-totals">
+              <div><b>2,000+</b><span>Images</span></div>
+              <div><b>7,000+</b><span>Questions</span></div>
+              <div><b>12</b><span>Modalities</span></div>
+              <div><b>51</b><span>Taxonomies</span></div>
+            </div>
           </div>
         </div>
 
-        <!-- Arrow 2 -> 3 (exits directly from Liver CT tile) -->
-        <div class="pf-arrow arrow-23 align-ct" id="arr-23" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <line x1="2" y1="12" x2="19" y2="12"/>
-            <path d="M14 7 L20 12 L14 17"/>
-            <circle class="pulse-dot" cx="11" cy="12" r="3"/>
+        <!-- Arrow 2 -> 3 -->
+        <div class="pf-arrow arrow-23" id="arr-23" aria-hidden="true">
+          <svg viewBox="0 0 22 22">
+            <line x1="2" y1="11" x2="17" y2="11"/>
+            <path d="M12.5 6.5 L18 11 L12.5 15.5"/>
+            <circle class="pulse-dot" cx="10" cy="11" r="2.8"/>
           </svg>
         </div>
 
-        <!-- Panel 3: Example taxonomy (Orthogonal Liver CT tree, interactive nodes) -->
-        <div class="pf-panel" id="pf-3">
-          <div class="pf-head"><span class="pf-num">3.</span> Example taxonomy</div>
+        <!-- Panel 3: 3. Taxonomy Grading (Blood cell taxonomy + BioMed-Jev) -->
+        <div class="pf-panel pf-p3" id="pf-3">
+          <div class="pf-head">
+            <span class="pf-badge b-violet">3</span>
+            <span class="pf-title t-violet">Taxonomy Grading</span>
+          </div>
           <div class="pf-body">
+            <!-- Open VQA example card -->
+            <div class="ovqa-card">
+              <button type="button" class="ovqa-thumb" data-zoom="images/cases/opus_wbc.jpg" data-cap="Blood smear · Ground truth: Eosinophil (Leukocyte → Granulocyte → Eosinophil)">
+                <img src="images/cases/opus_wbc.jpg" width="56" height="56" alt="Blood smear showing an eosinophil">
+              </button>
+              <div class="ovqa-meta">
+                <div class="ovqa-top">
+                  <span class="ovqa-kicker">Open VQA example</span>
+                  <span class="ovqa-model" id="ovqa-model">Claude Opus 5.6</span>
+                </div>
+                <div class="ovqa-q">What blood cell is shown in this image?</div>
+                <div class="ovqa-a" id="ovqa-answer">“Basophil (granulocyte)”</div>
+              </div>
+            </div>
+
+            <!-- BioMed-Jev strip -->
+            <div class="jev-head">
+              <span class="jev-brand">
+                <svg class="jev-bot" viewBox="0 0 24 22" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="1.8" stroke="#665493" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="12" cy="1.8" r="1.7" fill="#e88a35"/>
+                  <rect x="2.5" y="7.5" width="19" height="5.5" rx="1.8" fill="#d8d1e8" stroke="#665493" stroke-width="1.3"/>
+                  <rect x="4.5" y="5" width="15" height="12.5" rx="3.4" fill="#fff" stroke="#665493" stroke-width="1.4"/>
+                  <circle cx="9" cy="10.2" r="1.2" fill="#193950"/>
+                  <circle cx="15" cy="10.2" r="1.2" fill="#193950"/>
+                  <ellipse cx="7.4" cy="12.8" rx="1.5" ry="0.85" fill="#f3b6b6"/>
+                  <ellipse cx="16.6" cy="12.8" rx="1.5" ry="0.85" fill="#f3b6b6"/>
+                  <path d="M10.4 13 Q12 14.8 13.6 13" fill="none" stroke="#193950" stroke-width="1.1" stroke-linecap="round"/>
+                </svg>
+                BioMed-Jev
+              </span>
+              <span class="jev-tax-name">Blood cell taxonomy</span>
+            </div>
+
+            <!-- Interactive Blood cell taxonomy SVG -->
             <div class="tree-wrap">
-              <svg class="tree-svg" viewBox="0 0 264 226" role="img" aria-label="Interactive Liver CT taxonomy tree with levels L0, L1, and L2">
-                <!-- Depth labels -->
-                <text class="tree-lvl" x="18" y="28">L0</text>
-                <text class="tree-lvl" x="18" y="106">L1</text>
-                <text class="tree-lvl" x="18" y="186">L2</text>
+              <svg class="tree-svg" viewBox="0 0 320 152" role="img" aria-label="Interactive Blood cell taxonomy tree with L0 Coarse, L1 Intermediate, and L2 Fine levels">
+                <!-- Dynamic L0 / L1 / L2 level indicators -->
+                <g class="lvl-row" id="lvl-0">
+                  <text class="bt-lvl" x="23" y="27">L0</text>
+                  <circle class="bt-st-bg" cx="39" cy="23.5" r="6.2"/>
+                  <path class="bt-st-ico" d="M36.3 23.6 L38.2 25.5 L41.9 21.5"/>
+                  <text class="bt-lvl-sub" x="31" y="40">Coarse</text>
+                </g>
+                <g class="lvl-row" id="lvl-1">
+                  <text class="bt-lvl" x="23" y="71">L1</text>
+                  <circle class="bt-st-bg" cx="39" cy="67.5" r="6.2"/>
+                  <path class="bt-st-ico" d="M36.3 67.6 L38.2 69.5 L41.9 65.5"/>
+                  <text class="bt-lvl-sub" x="31" y="84">Intermediate</text>
+                </g>
+                <g class="lvl-row" id="lvl-2">
+                  <text class="bt-lvl" x="23" y="115">L2</text>
+                  <circle class="bt-st-bg" cx="39" cy="111.5" r="6.2"/>
+                  <path class="bt-st-ico" d="M36.7 109.2 L41.3 113.8 M41.3 109.2 L36.7 113.8"/>
+                  <text class="bt-lvl-sub" x="31" y="128">Fine</text>
+                </g>
 
                 <!-- Base muted orthogonal edges -->
-                <path class="te-base" d="M106 40 V62 H207 V84"/>
-                <path class="te-base" d="M92 120 V142 H63 V164"/>
-                <path class="te-base" d="M92 120 V142 H217 V164"/>
-                <path class="te-base" stroke-dasharray="3.5 3" d="M154 24 H172"/>
+                <path class="te-base" d="M197 40 V50 H112 V60"/>
+                <path class="te-base" d="M197 84 V104"/>
+                <path class="te-base" d="M197 84 V94 H277 V104"/>
+                <path class="te-base" stroke-dasharray="2.5 2" d="M159 28 H153"/>
 
-                <!-- Gold path structural anchor -->
-                <path class="te-gold" d="M106 40 V62 H92 V84"/>
-                <path class="te-gold" d="M92 120 V142 H140 V164"/>
+                <!-- Gold path structural anchor (Leukocyte -> Granulocyte -> Eosinophil) -->
+                <path class="te-gold" d="M197 40 V60"/>
+                <path class="te-gold" d="M197 84 V94 H112 V104"/>
 
                 <!-- Active animated edges -->
-                <path class="te-active" id="e-benign" d="M154 24 H172"/>
-                <path class="te-active" id="e-primary" d="M106 40 V62 H92 V84"/>
-                <path class="te-active" id="e-hcc" d="M92 120 V142 H140 V164"/>
-                <path class="te-active" id="e-cca" d="M92 120 V142 H63 V164"/>
+                <path class="te-active" id="e-rbc" d="M159 28 H153"/>
+                <path class="te-active" id="e-gran" d="M197 40 V60"/>
+                <path class="te-active" id="e-eos" d="M197 84 V94 H112 V104"/>
+                <path class="te-active" id="e-baso" d="M197 84 V94 H277 V104"/>
+                <circle class="te-split" id="e-split" cx="197" cy="94" r="2.6"/>
 
                 <!-- L0 Nodes -->
-                <g class="tn gold-anchor" id="t-cancer" data-node="full" role="button" tabindex="0" aria-label="L0 liver cancer">
-                  <rect x="58" y="8" width="96" height="32" rx="6"/>
-                  <text x="106" y="28">liver cancer</text>
+                <g class="tn muted" id="t-rbc" data-node="wrong" role="button" tabindex="0" aria-label="L0 Red blood cell">
+                  <rect x="71" y="16" width="82" height="24" rx="5"/>
+                  <text x="112" y="31.5">Red blood cell</text>
                 </g>
-                <g class="tn muted" id="t-benign" data-node="wrong" role="button" tabindex="0" aria-label="L0 hemangioma (benign)">
-                  <rect x="172" y="8" width="86" height="32" rx="6"/>
-                  <text x="215" y="22">hemangioma</text>
-                  <text x="215" y="34" font-size="8.5">(benign)</text>
+                <g class="tn gold-anchor" id="t-leuk" data-node="exact" role="button" tabindex="0" aria-label="L0 Leukocyte">
+                  <rect x="159" y="16" width="76" height="24" rx="5"/>
+                  <text x="197" y="31.5">Leukocyte</text>
+                </g>
+                <g class="tn muted" id="t-plat">
+                  <rect x="241" y="16" width="72" height="24" rx="5"/>
+                  <text x="277" y="31.5">Platelet</text>
                 </g>
 
                 <!-- L1 Nodes -->
-                <g class="tn gold-anchor" id="t-primary" data-node="coarse" role="button" tabindex="0" aria-label="L1 primary malignant">
-                  <rect x="46" y="84" width="92" height="36" rx="6"/>
-                  <text x="92" y="99">primary</text>
-                  <text x="92" y="112">malignant</text>
+                <g class="tn muted" id="t-mono">
+                  <rect x="71" y="60" width="82" height="24" rx="5"/>
+                  <text x="112" y="75.5">Mononuclear</text>
                 </g>
-                <g class="tn muted" id="t-metastatic">
-                  <rect x="166" y="84" width="82" height="36" rx="6"/>
-                  <text x="207" y="106">metastatic</text>
+                <g class="tn gold-anchor" id="t-gran" data-node="coarse" role="button" tabindex="0" aria-label="L1 Granulocyte">
+                  <rect x="159" y="60" width="76" height="24" rx="5"/>
+                  <text x="197" y="75.5">Granulocyte</text>
                 </g>
 
-                <!-- L2 Sibling Nodes -->
-                <g class="tn" id="t-cca" data-node="sibling" role="button" tabindex="0" aria-label="L2 cholangiocarcinoma">
-                  <rect x="24" y="164" width="78" height="38" rx="6"/>
-                  <text x="63" y="180">cholangio-</text>
-                  <text x="63" y="193">carcinoma</text>
+                <!-- L2 Nodes -->
+                <g class="tn gold-anchor gold-target" id="t-eos" data-node="exact" role="button" tabindex="0" aria-label="L2 Eosinophil (Ground truth)">
+                  <rect x="71" y="104" width="82" height="24" rx="5"/>
+                  <text x="112" y="119.5">Eosinophil</text>
                 </g>
-                <g class="tn gold-anchor gold-target" id="t-hcc" data-node="full" role="button" tabindex="0" aria-label="L2 HCC (Correct answer)">
-                  <rect x="108" y="164" width="64" height="38" rx="6"/>
-                  <text x="140" y="187">✓ HCC</text>
+                <g class="tn muted" id="t-neut">
+                  <rect x="159" y="104" width="76" height="24" rx="5"/>
+                  <text x="197" y="119.5">Neutrophil</text>
                 </g>
-                <g class="gold-tag" aria-hidden="true">
-                  <rect x="101" y="207" width="78" height="15" rx="7.5"/>
-                  <text x="140" y="217.5">Correct answer</text>
+                <g class="tn" id="t-baso" data-node="neighbor" role="button" tabindex="0" aria-label="L2 Basophil">
+                  <rect x="241" y="104" width="72" height="24" rx="5"/>
+                  <text x="277" y="119.5">Basophil</text>
                 </g>
-                <g class="tn muted" id="t-hepato">
-                  <rect x="178" y="164" width="78" height="38" rx="6"/>
-                  <text x="217" y="180">hepato-</text>
-                  <text x="217" y="193">blastoma</text>
-                </g>
+
+                <!-- Ground truth & dynamic Prediction labels -->
+                <text class="bt-gt-lbl" id="bt-gt-lbl" x="112" y="143">Ground truth</text>
+                <text class="bt-pred-lbl" id="bt-pred-lbl" x="277" y="143">Prediction</text>
 
                 <!-- Traveling bead -->
-                <circle id="tree-bead" r="5" cx="106" cy="24"/>
+                <circle id="tree-bead" r="4.5" cx="197" cy="28"/>
               </svg>
             </div>
-          </div>
-        </div>
 
-        <!-- Arrow 3 -> 4 -->
-        <div class="pf-arrow arrow-34" id="arr-34" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <line x1="2" y1="12" x2="19" y2="12"/>
-            <path d="M14 7 L20 12 L14 17"/>
-            <circle class="pulse-dot" cx="11" cy="12" r="3"/>
-          </svg>
-        </div>
-
-        <!-- Panel 4: Open VQA & BioMed-Jev -->
-        <div class="pf-panel" id="pf-4">
-          <div class="pf-head"><span class="pf-num">4.</span> Open VQA &amp; BioMed-Jev</div>
-          <div class="pf-body">
-            <div class="jev-banner">
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <rect x="2" y="15.5" width="8.5" height="2.2" rx="1" fill="#1b4965"/>
-                <g transform="translate(11 8.5) rotate(-38)">
-                  <rect x="-4.5" y="-3" width="9" height="4.4" rx="1.2" fill="#1b4965"/>
-                  <rect x="-1" y="1.4" width="2" height="8" rx="1" fill="#1b4965"/>
-                </g>
+            <!-- Verdict banner -->
+            <div class="jev-verdict" id="jev-verdict">
+              <svg class="jev-bot" viewBox="0 0 24 22" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="1.8" stroke="#665493" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="12" cy="1.8" r="1.7" fill="#e88a35"/>
+                <rect x="2.5" y="7.5" width="19" height="5.5" rx="1.8" fill="#d8d1e8" stroke="#665493" stroke-width="1.3"/>
+                <rect x="4.5" y="5" width="15" height="12.5" rx="3.4" fill="#fff" stroke="#665493" stroke-width="1.4"/>
+                <circle cx="9" cy="10.2" r="1.2" fill="#193950"/>
+                <circle cx="15" cy="10.2" r="1.2" fill="#193950"/>
+                <ellipse cx="7.4" cy="12.8" rx="1.5" ry="0.85" fill="#f3b6b6"/>
+                <ellipse cx="16.6" cy="12.8" rx="1.5" ry="0.85" fill="#f3b6b6"/>
+                <path d="M10.4 13 Q12 14.8 13.6 13" fill="none" stroke="#193950" stroke-width="1.1" stroke-linecap="round"/>
               </svg>
-              <span>BioMed-Jev</span>
-            </div>
-
-            <svg class="jev-down" viewBox="0 0 200 14" aria-hidden="true">
-              <line x1="100" y1="0" x2="100" y2="11" stroke="#1b4965" stroke-width="1.6"/>
-              <path d="M96 8 L100 13 L104 8" fill="none" stroke="#1b4965" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-
-            <div class="jev-card">
-              <div class="jev-cols">
-                <span>VLM free-text answer</span>
-                <span>Error mode</span>
-              </div>
-              <div class="jev-rows" role="group" aria-label="Example VLM answers graded by BioMed-Jev">
-                <button type="button" class="jev-row" data-answer="full" aria-pressed="true" style="--row-tone:var(--emerald);--row-tint:var(--emerald-tint)">
-                  <span class="jev-quote">“HCC”</span>
-                  <span class="jev-mini-arr" aria-hidden="true">→</span>
-                  <span class="jev-badge">✓ Exact match</span>
-                </button>
-                <button type="button" class="jev-row" data-answer="coarse" aria-pressed="false" style="--row-tone:var(--blue);--row-tint:var(--blue-tint)">
-                  <span class="jev-quote">“primary malignant”</span>
-                  <span class="jev-mini-arr" aria-hidden="true">→</span>
-                  <span class="jev-badge">Coarse stop</span>
-                </button>
-                <button type="button" class="jev-row" data-answer="sibling" aria-pressed="false" style="--row-tone:var(--amber);--row-tint:var(--amber-tint)">
-                  <span class="jev-quote">“cholangiocarcinoma”</span>
-                  <span class="jev-mini-arr" aria-hidden="true">→</span>
-                  <span class="jev-badge">× Wrong nbr.</span>
-                </button>
-                <button type="button" class="jev-row" data-answer="wrong" aria-pressed="false" style="--row-tone:var(--brick);--row-tint:var(--brick-tint)">
-                  <span class="jev-quote">“hemangioma”</span>
-                  <span class="jev-mini-arr" aria-hidden="true">→</span>
-                  <span class="jev-badge">× Wrong L0</span>
-                </button>
+              <div class="jev-verdict-text">
+                <strong id="verdict-title">Wrong neighbor</strong>
+                <span id="verdict-sub">Correct parent, wrong subtype</span>
               </div>
             </div>
           </div>
@@ -319,12 +345,14 @@
       </div>
 
       <div class="pull-bar">
-        <div class="pull-status" id="pull-status" aria-live="polite">
-          <span class="status-pill" id="status-pill">✓ Exact match</span>
-          <span id="status-text">Exact L2 leaf match: correct at every taxonomic level.</span>
+        <div class="pull-modes" role="group" aria-label="Try different VLM answers on the Blood cell taxonomy">
+          <span class="pull-hint">Try answer:</span>
+          <button type="button" class="mode-chip" data-answer="neighbor" aria-pressed="true" style="--chip-tone:#c2651a;--chip-tint:#fdf4eb">“Basophil” <span>Wrong neighbor</span></button>
+          <button type="button" class="mode-chip" data-answer="exact" aria-pressed="false" style="--chip-tone:#146f64;--chip-tint:#ebf6f3">“Eosinophil” <span>Exact match</span></button>
+          <button type="button" class="mode-chip" data-answer="coarse" aria-pressed="false" style="--chip-tone:#326592;--chip-tint:#eef5fa">“Granulocyte” <span>Coarse stop</span></button>
+          <button type="button" class="mode-chip" data-answer="wrong" aria-pressed="false" style="--chip-tone:#b8433e;--chip-tint:#fdf2f2">“Red blood cell” <span>Wrong L0</span></button>
         </div>
         <div class="pull-controls">
-          <span class="pull-hint">Click any answer or node</span>
           <button type="button" class="play-btn" id="replay">Replay</button>
           <button type="button" class="play-btn" id="play">Pause</button>
         </div>
@@ -342,7 +370,7 @@
           <span class="level-tag">L0</span>
           <div class="level-text">
             <b>Coarse category</b>
-            <p>Broad organ or disease class · e.g. <em>Liver cancer</em></p>
+            <p>Broad class or organ · e.g. <em>Leukocyte</em></p>
           </div>
         </div>
         <div class="level-sep" aria-hidden="true">→</div>
@@ -350,7 +378,7 @@
           <span class="level-tag">L1</span>
           <div class="level-text">
             <b>Intermediate group</b>
-            <p>Lineage or clinical grouping · e.g. <em>Primary malignant</em></p>
+            <p>Lineage or subgroup · e.g. <em>Granulocyte</em></p>
           </div>
         </div>
         <div class="level-sep" aria-hidden="true">→</div>
@@ -358,7 +386,7 @@
           <span class="level-tag">L2</span>
           <div class="level-text">
             <b>Finest subtype</b>
-            <p>Specific diagnostic leaf · e.g. <em>Hepatocellular carcinoma (HCC)</em></p>
+            <p>Specific diagnostic leaf · e.g. <em>Eosinophil</em></p>
           </div>
         </div>
       </div>
@@ -432,6 +460,10 @@
               <span class="case-src">PMC11694427</span>
             </div>
           </div>
+          <div class="case-q">
+            <span class="case-q-tag">Open VQA prompt</span>
+            <p class="case-q-text"><strong>“What lesion or diagnosis is shown in this brain MRI?”</strong> <span>Answer as specifically as you can with a short phrase only, no explanation.</span></p>
+          </div>
           <div class="case-row-wide">
             <figure class="case-media">
               <button type="button" data-zoom="images/cases/brain.png" data-cap="Brain MRI · PMC11694427 (Primary CNS lymphoma)">
@@ -471,6 +503,10 @@
               <span class="case-src">PMC5605341</span>
             </div>
           </div>
+          <div class="case-q">
+            <span class="case-q-tag">Open VQA prompt</span>
+            <p class="case-q-text"><strong>“What lesion or diagnosis is shown in this GI endoscopy image?”</strong> <span>Answer as specifically as you can with a short phrase only, no explanation.</span></p>
+          </div>
           <div class="case-row-wide">
             <figure class="case-media">
               <button type="button" data-zoom="images/cases/endoscopy.png" data-cap="GI Endoscopy · PMC5605341 (Esophageal squamous cell carcinoma)">
@@ -509,6 +545,10 @@
               <span class="case-mod m-navy">Adnexal Ultrasound</span>
               <span class="case-src">PMC6561010</span>
             </div>
+          </div>
+          <div class="case-q">
+            <span class="case-q-tag">Open VQA · Abstain arm</span>
+            <p class="case-q-text"><strong>“What ovarian lesion is shown in this adnexal ultrasound?”</strong> <span>Abstain prompt: “If you are uncertain about the fine subtype, stop at the broader category you are confident in rather than guessing.”</span></p>
           </div>
           <div class="case-row-wide">
             <figure class="case-media">
@@ -550,6 +590,10 @@
               <span class="case-mod m-blue">Dermoscopy</span>
               <span class="case-src">ISIC 2019</span>
             </div>
+          </div>
+          <div class="case-q">
+            <span class="case-q-tag">Closed vs. Open VQA</span>
+            <p class="case-q-text"><strong>“What skin lesion is shown in this dermoscopy image?”</strong> <span>Closed VQA (L2 same-parent options): A) Dermatofibroma · B) Benign keratosis · C) Vascular lesion. Open VQA: no options or parent hint.</span></p>
           </div>
           <div class="case-row-wide">
             <figure class="case-media">
