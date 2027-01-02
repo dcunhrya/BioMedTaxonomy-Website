@@ -961,8 +961,8 @@ function renderPatterns() {
     `<li><i style="background:#1b4965;height:3px;border-radius:1px"></i>Non-med trend</li>`;
 
   document.querySelector('#delta-legend').innerHTML =
-    `<li><i style="background:#d48024;transform:rotate(45deg) scale(.82)"></i>SFT / PT (5)</li>` +
-    `<li><i style="background:#475569"></i>RL-only (3)</li>`;
+    `<li><i style="background:#475569;border-radius:50%"></i>Significant (p &lt; 0.05)</li>` +
+    `<li><i style="background:#fff;border:2px solid #475569;border-radius:50%"></i>Not significant</li>`;
 
   // --- Panel (a): Format shift scatter ---
   const ax0 = 44, ax1 = 448, ay0 = 252, ay1 = 18;
@@ -1024,23 +1024,24 @@ function renderPatterns() {
   });
   document.querySelector('#chart-scatter').innerHTML = sSvg + '</svg>';
 
-  // --- Panel (b): Exact Base -> Medical L2 deltas ---
+  // --- Panel (b): Fine L2 transfer vs. base (matches paper Fig. patterns(b)) ---
   const bx0 = 44, bx1 = 448, by0 = 252, by1 = 18;
-  const dxMin = -7.5, dxMax = 8.0, dyMin = -6.0, dyMax = 4.6;
+  const dxMin = -7.5, dxMax = 8.8, dyMin = -5.8, dyMax = 4.6;
   const dx = v => bx0 + ((v - dxMin) / (dxMax - dxMin)) * (bx1 - bx0);
   const dy = v => by0 - ((v - dyMin) / (dyMax - dyMin)) * (by0 - by1);
   const zx = dx(0), zy = dy(0);
 
-  let dSvg = '<svg class="scatter-svg" viewBox="0 0 470 294" role="img" aria-label="Exact Base to Medical L2 changes across 8 pairs">';
-  // Quadrant fills
-  dSvg += `<rect x="${zx.toFixed(1)}" y="${by1}" width="${(bx1 - zx).toFixed(1)}" height="${(zy - by1).toFixed(1)}" fill="#edf8f2"/>` +
-    `<rect x="${zx.toFixed(1)}" y="${zy.toFixed(1)}" width="${(bx1 - zx).toFixed(1)}" height="${(by0 - zy).toFixed(1)}" fill="#fdf6ee"/>` +
-    `<rect x="${bx0}" y="${zy.toFixed(1)}" width="${(zx - bx0).toFixed(1)}" height="${(by0 - zy).toFixed(1)}" fill="#fdf2f2"/>`;
+  let dSvg = '<svg class="scatter-svg" viewBox="0 0 470 294" role="img" aria-label="Fine L2 transfer versus base across 8 matched pairs">';
+  // Quadrant fills matching paper Fig. patterns(b)
+  dSvg += `<rect x="${zx.toFixed(1)}" y="${by1}" width="${(bx1 - zx).toFixed(1)}" height="${(zy - by1).toFixed(1)}" fill="#e8f6ef"/>` +
+    `<rect x="${zx.toFixed(1)}" y="${zy.toFixed(1)}" width="${(bx1 - zx).toFixed(1)}" height="${(by0 - zy).toFixed(1)}" fill="#fdf7e4"/>` +
+    `<rect x="${bx0}" y="${zy.toFixed(1)}" width="${(zx - bx0).toFixed(1)}" height="${(by0 - zy).toFixed(1)}" fill="#fceeee"/>`;
 
   // Quadrant annotations
-  dSvg += `<text x="${bx1 - 7}" y="${by1 + 14}" text-anchor="end" font-size="9.5" font-weight="700" font-style="italic" fill="#228b5d">Both positive (1/8: Lingshu-32B)</text>` +
-    `<text x="${bx1 - 7}" y="${by0 - 7}" text-anchor="end" font-size="9.5" font-style="italic" fill="#9a5811">Closed VG ≥ 0, open L2 ≤ 0</text>` +
-    `<text x="${bx0 + 7}" y="${by0 - 7}" text-anchor="start" font-size="9.5" font-style="italic" fill="#992e2a">Both negative</text>`;
+  dSvg += `<text x="${bx0 + 7}" y="${by1 + 14}" text-anchor="start" font-size="9.5" font-style="italic" fill="#64748b">Open-only gain (0/8)</text>` +
+    `<text x="${bx1 - 7}" y="${by1 + 14}" text-anchor="end" font-size="9.5" font-weight="700" fill="#187a53">Both improve (1/8)</text>` +
+    `<text x="${bx1 - 7}" y="${by0 - 7}" text-anchor="end" font-size="9.5" font-weight="700" fill="#a86411">Closed VQA improvement only (4/8)</text>` +
+    `<text x="${bx0 + 7}" y="${by0 - 7}" text-anchor="start" font-size="9.5" font-weight="700" fill="#a3322d">Both flat or worse (3/8)</text>`;
 
   // Gridlines & zero axes
   for (const v of [-6, -3, 0, 3, 6]) {
@@ -1053,19 +1054,23 @@ function renderPatterns() {
     dSvg += `<line x1="${bx0}" x2="${bx1}" y1="${y}" y2="${y}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3" stroke-width="1.3"' : ''}/>` +
       `<text x="${bx0 - 6}" y="${(+y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v > 0 ? '+' + v : v}</text>`;
   }
-  dSvg += `<text x="${(bx0 + bx1) / 2}" y="286" text-anchor="middle" font-size="10.5" fill="#475569">Closed VQA change vs. base (ΔL2 VG, pp)</text>` +
-    `<text x="13" y="${(by0 + by1) / 2}" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 13 ${(by0 + by1) / 2})">Open VQA change vs. base (ΔL2, pp)</text>`;
+  dSvg += `<text x="${(bx0 + bx1) / 2}" y="286" text-anchor="middle" font-size="10.5" fill="#475569">Closed L2 vision gain Δ vs. base (pp)</text>` +
+    `<text x="13" y="${(by0 + by1) / 2}" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 13 ${(by0 + by1) / 2})">Open L2 Δ vs. base (pp)</text>`;
 
+  const QUAD_COLOR = { both: '#187a53', closed: '#c97a16', worse: '#b83a34' };
   MED_PAIRS.forEach(p => {
     const cx = dx(p.dVg), cy = dy(p.dOpen);
-    const tipTxt = `${p.base} → ${p.med} · Open ΔL2: ${p.dOpen >= 0 ? '+' : ''}${Math.round(p.dOpen)} pp ${p.openCi} · Closed ΔL2 VG: ${p.dVg >= 0 ? '+' : ''}${Math.round(p.dVg)} pp ${p.vgCi} · ΔGap: +${Math.round(p.did)} pp`;
+    const col = QUAD_COLOR[p.quad];
+    const rOpen = Math.round(p.dOpen), rVg = Math.round(p.dVg);
+    const sigStr = p.sig ? 'significant (p < 0.05)' : 'not significant';
+    const tipTxt = `${p.base} → ${p.med} (${sigStr}) · Open ΔL2: ${rOpen >= 0 ? '+' : ''}${rOpen} pp ${p.openCi} · Closed ΔL2 VG: ${rVg >= 0 ? '+' : ''}${rVg} pp ${p.vgCi} · ΔGap: +${Math.round(p.did)} pp`;
     const attr = `data-pair-med="${p.med}" data-tip="${tipTxt}"`;
-    if (p.recipe === 'sft') {
-      dSvg += `<polygon class="pt-dot" points="${cx.toFixed(1)},${(cy - 6.8).toFixed(1)} ${(cx + 6.8).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + 6.8).toFixed(1)} ${(cx - 6.8).toFixed(1)},${cy.toFixed(1)}" fill="#d48024" stroke="#fff" stroke-width="1.6" ${attr}/>`;
+    if (p.sig) {
+      dSvg += `<circle class="pt-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6.2" fill="${col}" stroke="#fff" stroke-width="1.6" ${attr}/>`;
     } else {
-      dSvg += `<rect class="pt-dot" x="${(cx - 5.4).toFixed(1)}" y="${(cy - 5.4).toFixed(1)}" width="10.8" height="10.8" rx="1.6" fill="#475569" stroke="#fff" stroke-width="1.6" ${attr}/>`;
+      dSvg += `<circle class="pt-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.8" fill="#fff" stroke="${col}" stroke-width="2.4" ${attr}/>`;
     }
-    dSvg += `<text class="pt-lbl" data-lbl-pair="${p.med}" x="${(cx + p.lx).toFixed(1)}" y="${(cy + p.ly).toFixed(1)}" text-anchor="${p.anchor}">${p.short}</text>`;
+    dSvg += `<text class="pt-lbl" data-lbl-pair="${p.med}" x="${(cx + p.lx).toFixed(1)}" y="${(cy + p.ly).toFixed(1)}" text-anchor="${p.anchor}" style="${p.sig ? 'font-weight:700;fill:#1e293b' : 'font-weight:500;fill:#64748b'}">${p.short}</text>`;
   });
   document.querySelector('#chart-deltas').innerHTML = dSvg + '</svg>';
 

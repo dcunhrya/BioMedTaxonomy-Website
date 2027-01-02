@@ -37,14 +37,14 @@ const ONCOLOGY = [
   { name: 'Open-weight (14 avg)',  short: 'Open-wt (14)',    group: 'summary',  key: true,  exact: 11, safe: 1, wMal: 11, fBen: 43, oth: 35, fMal: 16 },
 ];
 
-// Exact Base -> Medical pairs (Table 8, n = 996 L2 items; ΔGap across n = 2,231)
+// Exact Base -> Medical pairs (Table 8 & Fig. patterns(b), n = 996 L2 items; ΔGap across n = 2,231)
 const MED_PAIRS = [
-  { med: 'Lingshu-32B',       short: 'Lingshu-32B', base: 'Qwen2.5-VL-32B',   recipe: 'sft', dVg: +4, vgCi: '[+0, +8]',  dOpen: +3, openCi: '[+1, +6]',  did: +3, sigOpen: true,  lx: -12, ly: 4,   anchor: 'end'   },
-  { med: 'OctoMed-8B',        short: 'OctoMed-8B',  base: 'Qwen3-VL-8B',      recipe: 'sft', dVg: +3, vgCi: '[-1, +8]',  dOpen:  0, openCi: '[-3, +2]',  did: +7, sigOpen: false, lx: 0,   ly: -12, anchor: 'middle'},
-  { med: 'OctoMed-7B',        short: 'OctoMed-7B',  base: 'Qwen2.5-VL-7B',    recipe: 'sft', dVg: +7, vgCi: '[+3, +11]', dOpen: -1, openCi: '[-3, +2]',  did: +5, sigOpen: false, lx: 0,   ly: 19,  anchor: 'middle'},
-  { med: 'MedGemma 2 26B-A4B',short: 'MedGemma 2',  base: 'Gemma 4 26B-A4B',  recipe: 'sft', dVg:  0, vgCi: '[-3, +4]',  dOpen: -4, openCi: '[-7, -2]',  did: +3, sigOpen: true,  lx: -11, ly: 4,   anchor: 'end'   },
-  { med: 'MedGemma 1 27B',    short: 'MedGemma 1',  base: 'Gemma 3 27B',      recipe: 'sft', dVg: +2, vgCi: '[-2, +6]',  dOpen: -5, openCi: '[-7, -2]',  did: +2, sigOpen: true,  lx: 11,  ly: 4,   anchor: 'start' },
-  { med: 'QoQ-Med-VL-7B',     short: 'QoQ-7B',      base: 'Qwen2.5-VL-7B',    recipe: 'rl',  dVg: -1, vgCi: '[-3, +2]',  dOpen:  0, openCi: '[-2, +1]',  did: +2, sigOpen: false, lx: -11, ly: 3,   anchor: 'end'   },
-  { med: 'MediX-R1-8B',       short: 'MediX-8B',    base: 'Qwen3-VL-8B',      recipe: 'rl',  dVg: -1, vgCi: '[-3, +2]',  dOpen: -1, openCi: '[-4, +1]',  did: +3, sigOpen: false, lx: -11, ly: 15,  anchor: 'end'   },
-  { med: 'MediX-R1-30B',      short: 'MediX-30B',   base: 'Qwen3-VL-30B-A3B', recipe: 'rl',  dVg: -6, vgCi: '[-9, -2]',  dOpen: -3, openCi: '[-6, -1]',  did:  0, sigOpen: true,  lx: 0,   ly: 19,  anchor: 'middle'},
+  { med: 'Lingshu-32B',        short: 'Lingshu-32B', base: 'Qwen2.5-VL-32B',   dVg: +4.1, vgCi: '[+0, +8]',  dOpen: +3.3, openCi: '[+1, +6]',  did: +3, sig: true,  quad: 'both',   lx: -12, ly: 4,   anchor: 'end'    },
+  { med: 'OctoMed-8B',         short: 'OctoMed-8B',  base: 'Qwen3-VL-8B',      dVg: +3.3, vgCi: '[-1, +8]',  dOpen: -0.2, openCi: '[-3, +2]',  did: +7, sig: false, quad: 'closed', lx: 0,   ly: 19,  anchor: 'middle' },
+  { med: 'OctoMed-7B',         short: 'OctoMed-7B',  base: 'Qwen2.5-VL-7B',    dVg: +7.0, vgCi: '[+3, +11]', dOpen: -0.5, openCi: '[-3, +2]',  did: +5, sig: true,  quad: 'closed', lx: 0,   ly: 19,  anchor: 'middle' },
+  { med: 'MedGemma 2 26B-A4B', short: 'MedGemma 2',  base: 'Gemma 4 26B-A4B',  dVg: +0.2, vgCi: '[-3, +4]',  dOpen: -4.3, openCi: '[-7, -2]',  did: +3, sig: true,  quad: 'closed', lx: 10,  ly: -12, anchor: 'start'  },
+  { med: 'MedGemma 1 27B',     short: 'MedGemma 1',  base: 'Gemma 3 27B',      dVg: +1.9, vgCi: '[-2, +6]',  dOpen: -4.6, openCi: '[-7, -2]',  did: +2, sig: true,  quad: 'closed', lx: 12,  ly: 4,   anchor: 'start'  },
+  { med: 'QoQ-Med-VL-7B',      short: 'QoQ-7B',      base: 'Qwen2.5-VL-7B',    dVg: -0.6, vgCi: '[-3, +2]',  dOpen: -0.2, openCi: '[-2, +1]',  did: +2, sig: false, quad: 'worse',  lx: -12, ly: 4,   anchor: 'end'    },
+  { med: 'MediX-R1-8B',        short: 'MediX-8B',    base: 'Qwen3-VL-8B',      dVg: -0.5, vgCi: '[-3, +2]',  dOpen: -1.4, openCi: '[-4, +1]',  did: +3, sig: false, quad: 'worse',  lx: -12, ly: 4,   anchor: 'end'    },
+  { med: 'MediX-R1-30B',       short: 'MediX-30B',   base: 'Qwen3-VL-30B-A3B', dVg: -5.5, vgCi: '[-9, -2]',  dOpen: -3.4, openCi: '[-6, -1]',  did:  0, sig: true,  quad: 'worse',  lx: 0,   ly: -13, anchor: 'middle' },
 ];
