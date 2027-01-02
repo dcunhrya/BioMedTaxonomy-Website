@@ -1060,11 +1060,11 @@ table#board {
 .probe-svg { display: block; width: 100%; height: auto; }
 .probe-svg text { font-family: "Inter", system-ui, sans-serif; }
 .svg-stage { cursor: pointer; }
-.svg-stage .st-box { transition: filter .15s, stroke-width .15s; }
-.svg-stage:hover .st-box { filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.12)); }
-.svg-stage.is-active .st-box { stroke-width: 2.6; filter: drop-shadow(0 2px 8px rgba(27, 73, 101, 0.18)); }
-.st-arrow { opacity: .28; transition: opacity .18s, stroke-width .18s; }
-.st-arrow.is-active { opacity: 1; stroke-width: 2.5; }
+.svg-stage .st-box, .svg-stage .st-vec { transition: filter .15s, stroke-width .15s; }
+.svg-stage:hover .st-box, .svg-stage:hover .st-vec { filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14)); }
+.svg-stage.is-active .st-box, .svg-stage.is-active .st-vec { stroke-width: 2.3; filter: drop-shadow(0 2px 8px rgba(27, 73, 101, 0.18)); }
+.st-arrow { opacity: .45; transition: opacity .18s, stroke-width .18s; }
+.st-arrow.is-active { opacity: 1; stroke-width: 2.4; }
 
 .probe-split {
   display: grid;
@@ -1122,6 +1122,8 @@ table#board {
   border-radius: 10px;
   transition: box-shadow .18s, background .18s;
 }
+.output-inline.single { grid-template-columns: 1fr; }
+.output-inline.single .said-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .output-inline.is-lit {
   background: var(--amber-tint);
   box-shadow: 0 0 0 2px rgba(212, 128, 36, 0.35);

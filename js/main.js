@@ -660,71 +660,81 @@ function showPair(index) {
   const { base, med } = pair;
   const series = [[base, BASE_COLOR], [med, MED_COLOR]];
 
-  const xs = [76, 232, 388];
-  const y = lift => 210 - (lift / 26) * 180;
-  const clipLift = BIOMEDCLIP_L2 - CHANCE_L2; // +21 pp
+  const regimeEl = document.querySelector('#pair-regime');
+  if (regimeEl) regimeEl.textContent = `L2, n = 757 · ${pair.tag}`;
 
-  const stageIds = ['vit', 'img', 'last'];
-  let svg = '<svg viewBox="0 0 536 244" role="img" aria-label="4-shot linear probe lift over chance across stages">';
+  const xs = [76, 184, 292, 400];
+  const y = v => 204 - ((v + 2) / 28) * 184; // domain [-2, +26] pp
+  const clipLift = BIOMEDCLIP_L2 - CHANCE_L2; // +22 pp
+
+  const stageIds = ['vit', 'img', 'last', 'head'];
+  let svg = '<svg viewBox="0 0 554 248" role="img" aria-label="4-shot linear probe lift over chance versus zero-shot Closed VQA vision gain">';
+  // Shaded right zone for Stage 4 (Zero-shot Closed VQA VG) matching Figure 4b
+  svg += `<rect x="348" y="14" width="96" height="196" rx="4" fill="#f1f5f9"/>`;
+  svg += `<line x1="348" x2="348" y1="14" y2="210" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+
   xs.forEach((xPos, i) => {
-    svg += `<rect class="stage-hi" data-pstage="${stageIds[i]}" x="${xPos - 28}" y="14" width="56" height="202" rx="8"/>`;
+    svg += `<rect class="stage-hi" data-pstage="${stageIds[i]}" x="${xPos - 28}" y="14" width="56" height="196" rx="8"/>`;
   });
-  for (const v of [0, 10, 20]) {
-    svg += `<line x1="42" x2="424" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3"' : ''}/>` +
-      `<text x="34" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : '+' + v}</text>`;
-  }
-  svg += `<text x="432" y="${y(0) + 4}" text-anchor="start" font-size="10.5">chance (45%)</text>`;
-  svg += `<line x1="42" x2="424" y1="${y(clipLift)}" y2="${y(clipLift)}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 4"/>` +
-    `<text x="432" y="${y(clipLift) - 1}" text-anchor="start" font-size="10.5" font-weight="600">BiomedCLIP</text>` +
-    `<text x="432" y="${y(clipLift) + 12}" text-anchor="start" font-size="10">ViT (+${Math.round(clipLift)} pp)</text>`;
 
-  ['1. ViT', '2. Img tokens', '3. Final token'].forEach((label, i) => {
-    svg += `<text x="${xs[i]}" y="234" text-anchor="middle">${label}</text>`;
+  // Gridlines (0, +5, +10, +15, +20, +25)
+  for (const v of [0, 5, 10, 15, 20, 25]) {
+    svg += `<line x1="44" x2="444" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" ${v === 0 ? 'stroke-width="1.2"' : ''}/>`;
+    if (v % 5 === 0) {
+      svg += `<text x="37" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v === 0 ? '0' : '+' + v}</text>`;
+    }
+  }
+  svg += `<text x="12" y="114" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 12 114)">L2 visual lift (pp)</text>`;
+  svg += `<text x="452" y="${(y(0) + 4).toFixed(1)}" text-anchor="start" font-size="10.5">chance (45%)</text>`;
+  svg += `<line x1="44" x2="444" y1="${y(clipLift).toFixed(1)}" y2="${y(clipLift).toFixed(1)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 4"/>` +
+    `<text x="452" y="${(y(clipLift) - 1).toFixed(1)}" text-anchor="start" font-size="10.5" font-weight="600">BiomedCLIP</text>` +
+    `<text x="452" y="${(y(clipLift) + 12).toFixed(1)}" text-anchor="start" font-size="10">ViT (+${Math.round(clipLift)} pp)</text>`;
+
+  ['1. ViT', '2. Img', '3. Last', '4. Closed'].forEach((label, i) => {
+    svg += `<text x="${xs[i]}" y="232" text-anchor="middle" font-weight="${i === 3 ? '700' : '500'}">${label}</text>`;
   });
 
   series.forEach(([m, color], s) => {
-    const lifts = [m.enc - CHANCE_L2, m.img - CHANCE_L2, m.last - CHANCE_L2];
+    const vals = [m.enc - CHANCE_L2, m.img - CHANCE_L2, m.last - CHANCE_L2, m.vg];
     const other = series[1 - s][0];
-    const otherLifts = [other.enc - CHANCE_L2, other.img - CHANCE_L2, other.last - CHANCE_L2];
+    const otherVals = [other.enc - CHANCE_L2, other.img - CHANCE_L2, other.last - CHANCE_L2, other.vg];
 
-    svg += `<polyline fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" ` +
-      `points="${lifts.map((v, i) => `${xs[i]},${y(v).toFixed(1)}`).join(' ')}"/>`;
+    // Solid line across internal probes 1 -> 2 -> 3
+    svg += `<polyline fill="none" stroke="${color}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" ` +
+      `points="${vals.slice(0, 3).map((v, i) => `${xs[i]},${y(v).toFixed(1)}`).join(' ')}"/>`;
+    // Dashed cliff drop from 3. Last -> 4. Closed VQA VG
+    svg += `<line x1="${xs[2]}" y1="${y(vals[2]).toFixed(1)}" x2="${xs[3]}" y2="${y(vals[3]).toFixed(1)}" ` +
+      `stroke="${color}" stroke-width="2.3" stroke-dasharray="5 3.5" stroke-linecap="round"/>`;
 
-    lifts.forEach((v, i) => {
-      const diff = v - otherLifts[i];
+    vals.forEach((v, i) => {
+      const diff = v - otherVals[i];
       const above = diff > 0 || (diff === 0 && s === 1);
-      const dy = Math.abs(diff) < 1.5 ? (above ? -13 : 20) : (above ? -11 : 19);
-      svg += `<circle cx="${xs[i]}" cy="${y(v).toFixed(1)}" r="5" fill="${color}" stroke="#fff" stroke-width="2"/>` +
-        `<text class="val" x="${xs[i]}" y="${(y(v) + dy).toFixed(1)}" text-anchor="middle">+${Math.round(v)}</text>`;
+      const dy = Math.abs(diff) < 1.8 ? (above ? -13 : 20) : (above ? -11 : 19);
+      const cx = xs[i], cy = y(v);
+      // Square for General base (s=0), Diamond for Medical post-trained (s=1), matching Fig 4b
+      if (s === 0) {
+        svg += `<rect x="${(cx - 4.8).toFixed(1)}" y="${(cy - 4.8).toFixed(1)}" width="9.6" height="9.6" rx="1.4" fill="${color}" stroke="#fff" stroke-width="1.6"/>`;
+      } else {
+        svg += `<polygon points="${cx.toFixed(1)},${(cy - 6.4).toFixed(1)} ${(cx + 6.4).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + 6.4).toFixed(1)} ${(cx - 6.4).toFixed(1)},${cy.toFixed(1)}" fill="${color}" stroke="#fff" stroke-width="1.6"/>`;
+      }
+      const lbl = v > 0 ? `+${Math.round(v)}` : `${Math.round(v)}`;
+      svg += `<text class="val" x="${cx}" y="${(cy + dy).toFixed(1)}" text-anchor="middle">${lbl}</text>`;
     });
   });
 
   document.querySelector('#trace-chart').innerHTML = svg + '</svg>';
-  document.querySelector('#trace-legend').innerHTML = makeLegend([[base.name, BASE_COLOR], [med.name, MED_COLOR]]);
+  document.querySelector('#trace-legend').innerHTML = makeLegend([[`${base.name} (base)`, BASE_COLOR], [`${med.name} (medical)`, MED_COLOR]]);
 
-  const barBlock = (title, items, maxVal, fmt) =>
-    `<div class="out-block"><div class="out-block-title">${title}</div>` +
-    items.map(([name, val, color]) => {
-      const w = Math.max(2, Math.min(100, (Math.max(0, val) / maxVal) * 100));
+  const openItems = [[base.name, base.open, BASE_COLOR], [med.name, med.open, MED_COLOR]];
+  document.querySelector('#said').innerHTML =
+    `<div class="out-block"><div class="out-block-title">Zero-shot Open L2 exact accuracy</div><div class="said-pair">` +
+    openItems.map(([name, val, color]) => {
+      const w = Math.max(2, Math.min(100, (Math.max(0, val) / 30) * 100));
       return `<div class="said-row">` +
-        `<div class="said-label"><span>${name}</span><strong>${fmt(val)}</strong></div>` +
+        `<div class="said-label"><span>${name}</span><strong>${Math.round(val)}%</strong></div>` +
         `<div class="said-track"><span class="said-fill" style="width:${w}%;background:${color}"></span></div>` +
         `</div>`;
-    }).join('') + `</div>`;
-
-  document.querySelector('#said').innerHTML =
-    barBlock(
-      'Zero-shot Closed VG',
-      [[base.name, base.vg, BASE_COLOR], [med.name, med.vg, MED_COLOR]],
-      15,
-      v => `${v >= 0 ? '+' : ''}${Math.round(v)} pp`
-    ) +
-    barBlock(
-      'Zero-shot Open L2',
-      [[base.name, base.open, BASE_COLOR], [med.name, med.open, MED_COLOR]],
-      30,
-      v => `${Math.round(v)}%`
-    );
+    }).join('') + `</div></div>`;
 
   document.querySelectorAll('#pairs button').forEach((b, i) => {
     b.setAttribute('aria-selected', i === index);
