@@ -2,9 +2,9 @@
 // 1. UNIFIED LEADERBOARD + SIDE-BY-SIDE OUTCOME BARS
 // =========================================================================
 const OUTCOMES = [
-  ['full', 'Full hit', '#1b4965', false],
-  ['stop', 'Safe coarse stop', '#2d8a7b', false],
-  ['sib', 'Wrong sibling', '#d48024', false],
+  ['full', 'Exact match', '#1b4965', false],
+  ['stop', 'Coarse ancestor', '#2d8a7b', false],
+  ['sib', 'Wrong neighbor', '#d48024', false],
   ['wrongL0', 'Wrong at L0', '#b8433e', false],
   ['rest', 'Off-taxonomy / hedged', '#cbd5e1', true],
 ];
@@ -121,7 +121,7 @@ const ANSWERS = {
   full: {
     tone: '#228b5d',
     tint: '#edf8f2',
-    badge: '✓ Full hit',
+    badge: '✓ Exact match',
     text: '“HCC” lands on the exact L2 leaf — correct at every taxonomic level.',
     edges: ['primary', 'hcc'],
     nodes: ['cancer', 'primary', 'hcc'],
@@ -130,8 +130,8 @@ const ANSWERS = {
   coarse: {
     tone: '#3b82b6',
     tint: '#eff6fc',
-    badge: 'Safe coarse',
-    text: '“primary malignant” stops at a valid L1 ancestor — clinically safe and still guides workup.',
+    badge: 'Coarse stop',
+    text: '“primary malignant” stops at a valid L1 ancestor — conservative and still guides workup.',
     edges: ['primary'],
     nodes: ['cancer', 'primary'],
     landed: 'primary',
@@ -139,8 +139,8 @@ const ANSWERS = {
   sibling: {
     tone: '#d48024',
     tint: '#fdf6ee',
-    badge: '× Wrong sibling',
-    text: '“cholangiocarcinoma” hits L0 & L1, then guesses a wrong L2 sibling — alters treatment.',
+    badge: '× Wrong neighbor',
+    text: '“cholangiocarcinoma” hits L0 & L1, then guesses a wrong L2 neighbor — alters treatment.',
     edges: ['primary', 'cca'],
     nodes: ['cancer', 'primary', 'cca'],
     landed: 'cca',
@@ -608,7 +608,7 @@ function showPair(index) {
 
   document.querySelector('#said').innerHTML =
     barBlock(
-      'Zero-shot MCQ VG',
+      'Zero-shot Closed VG',
       [[base.name, base.vg, BASE_COLOR], [med.name, med.vg, MED_COLOR]],
       15,
       v => `${v >= 0 ? '+' : ''}${Math.round(v)} pp`
@@ -761,11 +761,11 @@ document.querySelectorAll('#arch-toggle button').forEach(btn => {
 
 // Panel (b): Oncology stacked bar chart
 const ONCO_CATS = [
-  ['exact', 'Exact', '#1b4965', false],
-  ['safe',  'Safe coarse', '#2d8a7b', false],
+  ['exact', 'Exact match', '#1b4965', false],
+  ['safe',  'Coarse ancestor', '#2d8a7b', false],
   ['wMal',  'Wrong malig.', '#d48024', false],
   ['fBen',  'False-benign', '#b8433e', false],
-  ['oth',   'Off-tax / other', '#cbd5e1', true],
+  ['oth',   'Off-taxonomy', '#cbd5e1', true],
 ];
 let oncoScope = 'key', oncoFocus = null;
 
@@ -869,8 +869,8 @@ function renderPatterns() {
       `<text x="${ax0 - 6}" y="${(+y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v}</text>`;
   }
   // Axes titles
-  sSvg += `<text x="${(ax0 + ax1) / 2}" y="286" text-anchor="middle" font-size="10.5" fill="#475569">Closed MCQ full-ladder (%)</text>` +
-    `<text x="13" y="${(ay0 + ay1) / 2}" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 13 ${(ay0 + ay1) / 2})">Open VQA full-ladder (%)</text>`;
+  sSvg += `<text x="${(ax0 + ax1) / 2}" y="286" text-anchor="middle" font-size="10.5" fill="#475569">Closed VQA exact-path (%)</text>` +
+    `<text x="13" y="${(ay0 + ay1) / 2}" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 13 ${(ay0 + ay1) / 2})">Open VQA exact-path (%)</text>`;
 
   // y = x dotted diagonal
   sSvg += `<line x1="${sx(12).toFixed(1)}" y1="${sy(12).toFixed(1)}" x2="${sx(53).toFixed(1)}" y2="${sy(53).toFixed(1)}" stroke="#cbd5e1" stroke-dasharray="3 3"/>`;
@@ -889,8 +889,8 @@ function renderPatterns() {
     const cx = sx(m.mcq), cy = sy(m.full);
     const resid = Math.round(m.full - (OLS_SLOPE * m.mcq + OLS_INTERCEPT));
     const pair = PAIR_BY_MED[m.name];
-    const extra = pair ? ` · Paired DiD ${pair.did >= 0 ? '+' : ''}${Math.round(pair.did)} pp` : '';
-    const tipTxt = `${m.name} · Open ${Math.round(m.full)}%, MCQ ${Math.round(m.mcq)}% (vs. trend ${resid >= 0 ? '+' : ''}${resid} pp${extra})`;
+    const extra = pair ? ` · ΔGap ${pair.did >= 0 ? '+' : ''}${Math.round(pair.did)} pp` : '';
+    const tipTxt = `${m.name} · Open ${Math.round(m.full)}%, Closed ${Math.round(m.mcq)}% (vs. trend ${resid >= 0 ? '+' : ''}${resid} pp${extra})`;
     const dataAttr = `data-model="${m.name}" ${pair ? `data-pair-med="${m.name}"` : ''} data-tip="${tipTxt}"`;
 
     if (m.tier === 'frontier') {
@@ -937,12 +937,12 @@ function renderPatterns() {
     dSvg += `<line x1="${bx0}" x2="${bx1}" y1="${y}" y2="${y}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" ${v === 0 ? 'stroke-dasharray="4 3" stroke-width="1.3"' : ''}/>` +
       `<text x="${bx0 - 6}" y="${(+y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v > 0 ? '+' + v : v}</text>`;
   }
-  dSvg += `<text x="${(bx0 + bx1) / 2}" y="286" text-anchor="middle" font-size="10.5" fill="#475569">Closed MCQ change vs. base (ΔL2 VG, pp)</text>` +
+  dSvg += `<text x="${(bx0 + bx1) / 2}" y="286" text-anchor="middle" font-size="10.5" fill="#475569">Closed VQA change vs. base (ΔL2 VG, pp)</text>` +
     `<text x="13" y="${(by0 + by1) / 2}" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 13 ${(by0 + by1) / 2})">Open VQA change vs. base (ΔL2, pp)</text>`;
 
   MED_PAIRS.forEach(p => {
     const cx = dx(p.dVg), cy = dy(p.dOpen);
-    const tipTxt = `${p.base} → ${p.med} · Open ΔL2: ${p.dOpen >= 0 ? '+' : ''}${Math.round(p.dOpen)} pp ${p.openCi} · Closed ΔL2 VG: ${p.dVg >= 0 ? '+' : ''}${Math.round(p.dVg)} pp ${p.vgCi} · Format DiD: +${Math.round(p.did)} pp`;
+    const tipTxt = `${p.base} → ${p.med} · Open ΔL2: ${p.dOpen >= 0 ? '+' : ''}${Math.round(p.dOpen)} pp ${p.openCi} · Closed ΔL2 VG: ${p.dVg >= 0 ? '+' : ''}${Math.round(p.dVg)} pp ${p.vgCi} · ΔGap: +${Math.round(p.did)} pp`;
     const attr = `data-pair-med="${p.med}" data-tip="${tipTxt}"`;
     if (p.recipe === 'sft') {
       dSvg += `<polygon class="pt-dot" points="${cx.toFixed(1)},${(cy - 6.8).toFixed(1)} ${(cx + 6.8).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + 6.8).toFixed(1)} ${(cx - 6.8).toFixed(1)},${cy.toFixed(1)}" fill="#d48024" stroke="#fff" stroke-width="1.6" ${attr}/>`;

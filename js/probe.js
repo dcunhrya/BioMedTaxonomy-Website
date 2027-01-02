@@ -1,16 +1,16 @@
-// Generated from paper probing and weight-shift tables (rounded to whole numbers).
-const BIOMEDCLIP_L2 = 66; // ViT baseline (45% chance -> +21 pp lift)
+// Generated from updated paper probing and weight-shift tables (n = 757, 35 groups, chance 44.8% -> 45%).
+const BIOMEDCLIP_L2 = 67; // ViT baseline 67.2% (44.8% chance -> +22 pp lift)
 const CHANCE_L2 = 45;
 
 const PAIRS = [
-  { id: 'medgemma2', short: 'MedGemma 2', base: { name: 'Gemma 4 26B-A4B', enc: 63, img: 63, last: 66, open: 21, vg: 11 }, med: { name: 'MedGemma 2 26B-A4B', enc: 63, img: 63, last: 68, open: 16, vg: 10 } },
-  { id: 'medgemma1', short: 'MedGemma 1', base: { name: 'Gemma 3 27B', enc: 59, img: 58, last: 61, open: 12, vg: 1 }, med: { name: 'MedGemma 1 27B', enc: 68, img: 66, last: 66, open: 8, vg: 5 } },
-  { id: 'medix30',   short: 'MediX-30B',  base: { name: 'Qwen3-VL-30B-A3B', enc: 64, img: 59, last: 64, open: 20, vg: 12 }, med: { name: 'MediX-R1-30B', enc: 65, img: 60, last: 57, open: 15, vg: 5 } },
-  { id: 'lingshu32', short: 'Lingshu-32B',base: { name: 'Qwen2.5-VL-32B', enc: 63, img: 57, last: 58, open: 11, vg: 2 }, med: { name: 'Lingshu-32B', enc: 63, img: 67, last: 67, open: 11, vg: 8 } },
-  { id: 'medix8',    short: 'MediX-8B',   base: { name: 'Qwen3-VL-8B', enc: 63, img: 63, last: 64, open: 14, vg: 5 }, med: { name: 'MediX-R1-8B', enc: 64, img: 62, last: 62, open: 12, vg: 5 } },
-  { id: 'octomed8',  short: 'OctoMed-8B', base: { name: 'Qwen3-VL-8B', enc: 63, img: 63, last: 64, open: 14, vg: 5 }, med: { name: 'OctoMed-8B', enc: 63, img: 63, last: 63, open: 11, vg: 11 } },
-  { id: 'octomed7',  short: 'OctoMed-7B', base: { name: 'Qwen2.5-VL-7B', enc: 61, img: 62, last: 62, open: 7, vg: 0 }, med: { name: 'OctoMed-7B', enc: 66, img: 65, last: 66, open: 6, vg: 6 } },
-  { id: 'qoq7',      short: 'QoQ-7B',     base: { name: 'Qwen2.5-VL-7B', enc: 61, img: 62, last: 62, open: 7, vg: 0 }, med: { name: 'QoQ-Med-VL-7B', enc: 62, img: 61, last: 61, open: 7, vg: 0 } },
+  { id: 'medgemma2', short: 'MedGemma 2', base: { name: 'Gemma 4 26B-A4B', enc: 64, img: 63, last: 66, open: 23, vg: 11 }, med: { name: 'MedGemma 2 26B-A4B', enc: 63, img: 64, last: 68, open: 18, vg: 10 } },
+  { id: 'medgemma1', short: 'MedGemma 1', base: { name: 'Gemma 3 27B', enc: 62, img: 60, last: 60, open: 12, vg: 0 }, med: { name: 'MedGemma 1 27B', enc: 69, img: 67, last: 66, open: 9, vg: 5 } },
+  { id: 'medix30',   short: 'MediX-30B',  base: { name: 'Qwen3-VL-30B-A3B', enc: 66, img: 61, last: 64, open: 21, vg: 11 }, med: { name: 'MediX-R1-30B', enc: 67, img: 61, last: 58, open: 16, vg: 5 } },
+  { id: 'lingshu32', short: 'Lingshu-32B',base: { name: 'Qwen2.5-VL-32B', enc: 63, img: 58, last: 59, open: 11, vg: 2 }, med: { name: 'Lingshu-32B', enc: 63, img: 66, last: 67, open: 13, vg: 8 } },
+  { id: 'medix8',    short: 'MediX-8B',   base: { name: 'Qwen3-VL-8B', enc: 65, img: 64, last: 64, open: 14, vg: 5 }, med: { name: 'MediX-R1-8B', enc: 65, img: 63, last: 64, open: 13, vg: 5 } },
+  { id: 'octomed8',  short: 'OctoMed-8B', base: { name: 'Qwen3-VL-8B', enc: 65, img: 64, last: 64, open: 14, vg: 5 }, med: { name: 'OctoMed-8B', enc: 65, img: 64, last: 64, open: 14, vg: 13 } },
+  { id: 'octomed7',  short: 'OctoMed-7B', base: { name: 'Qwen2.5-VL-7B', enc: 61, img: 62, last: 61, open: 8, vg: -1 }, med: { name: 'OctoMed-7B', enc: 68, img: 65, last: 67, open: 9, vg: 9 } },
+  { id: 'qoq7',      short: 'QoQ-7B',     base: { name: 'Qwen2.5-VL-7B', enc: 61, img: 62, last: 61, open: 8, vg: -1 }, med: { name: 'QoQ-Med-VL-7B', enc: 62, img: 61, last: 60, open: 8, vg: 0 } },
 ];
 
 // Figure 5: Parameter-weighted mean angular shift (degrees; exact 0 = frozen)
