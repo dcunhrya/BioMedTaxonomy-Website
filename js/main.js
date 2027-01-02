@@ -151,8 +151,8 @@ const ANSWERS = {
     tint: '#eef5fa',
     model: 'Coarse-stop example',
     quote: '“Granulocyte”',
-    verdict: 'Coarse ancestor',
-    sub: 'Valid parent, stops before subtype',
+    verdict: 'Coarse ancestor (L1)',
+    sub: 'Valid L1 parent, stops before subtype',
     levels: ['ok', 'ok', 'stop'],
     edges: ['gran'],
     nodes: ['leuk', 'gran'],
@@ -174,8 +174,64 @@ const ANSWERS = {
     predLbl: { show: true, text: 'Prediction', x: 112, y: 10 },
     gtText: 'Ground truth',
   },
+  coarseL0: {
+    tone: '#326592',
+    tint: '#eef5fa',
+    model: 'Coarse-stop example',
+    quote: '“Leukocyte”',
+    verdict: 'Coarse ancestor (L0)',
+    sub: 'Valid L0 class, stops before L1 & L2',
+    levels: ['ok', 'stop', 'stop'],
+    edges: [],
+    nodes: ['leuk'],
+    landed: 'leuk',
+    predLbl: { show: true, text: 'Prediction', x: 197, y: 10 },
+    gtText: 'Ground truth',
+  },
+  wrongPlat: {
+    tone: '#b8433e',
+    tint: '#fdf2f2',
+    model: 'Wrong-L0 example',
+    quote: '“Platelet”',
+    verdict: 'Wrong at L0',
+    sub: 'Misses coarse category at L0',
+    levels: ['miss', 'miss', 'miss'],
+    edges: ['plat'],
+    nodes: ['plat'],
+    landed: 'plat',
+    predLbl: { show: true, text: 'Prediction', x: 277, y: 10 },
+    gtText: 'Ground truth',
+  },
+  wrongL1: {
+    tone: '#c2651a',
+    tint: '#fdf4eb',
+    model: 'Wrong-neighbor example',
+    quote: '“Mononuclear”',
+    verdict: 'Wrong neighbor (L1)',
+    sub: 'Correct L0 class, wrong L1 lineage',
+    levels: ['ok', 'miss', 'miss'],
+    edges: ['mono'],
+    nodes: ['leuk', 'mono'],
+    landed: 'mono',
+    predLbl: { show: true, text: 'Prediction', x: 89, y: 55 },
+    gtText: 'Ground truth',
+  },
+  neut: {
+    tone: '#c2651a',
+    tint: '#fdf4eb',
+    model: 'Wrong-neighbor example',
+    quote: '“Neutrophil”',
+    verdict: 'Wrong neighbor',
+    sub: 'Correct parent, wrong subtype',
+    levels: ['ok', 'ok', 'miss'],
+    edges: ['gran', 'neut'],
+    nodes: ['leuk', 'gran', 'neut'],
+    landed: 'neut',
+    predLbl: { show: true, text: 'Prediction', x: 197, y: 143 },
+    gtText: 'Ground truth',
+  },
 };
-const ANSWER_KEYS = Object.keys(ANSWERS);
+const CYCLE_KEYS = ['neighbor', 'exact', 'coarse', 'wrong'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pullShell = document.querySelector('#pull-figure');
 const bead = document.querySelector('#tree-bead');
@@ -194,7 +250,7 @@ const arr12 = document.querySelector('#arr-12');
 const arr23 = document.querySelector('#arr-23');
 const atlasBlood = document.querySelector('#atlas-blood');
 
-let curAnswer = 0, rafId = 0, cycleTimer = 0, phaseTimers = [], revealTimers = [], playing = !reducedMotion, pullHoverPaused = false;
+let curKey = 'neighbor', rafId = 0, cycleTimer = 0, phaseTimers = [], revealTimers = [], playing = !reducedMotion, pullHoverPaused = false, hasRevealedOnce = false;
 
 function clearRevealTimers() {
   revealTimers.forEach(t => clearTimeout(t));
@@ -202,6 +258,7 @@ function clearRevealTimers() {
 }
 
 function revealAllPanelsNow() {
+  hasRevealedOnce = true;
   clearRevealTimers();
   pullShell.classList.remove('is-staging');
   [pf1, arr12, pf2, arr23, pf3].forEach(el => el.classList.add('is-shown'));
@@ -227,43 +284,44 @@ function updateLevelBadges(states) {
 }
 
 function playStagedReveal() {
+  hasRevealedOnce = true;
   clearRevealTimers();
   clearPhaseTimers();
   clearInterval(cycleTimer);
 
   if (reducedMotion) {
     revealAllPanelsNow();
-    runPullFlow(0, false);
+    runPullFlow('neighbor', false);
     return;
   }
 
   pullShell.classList.add('is-staging');
   [pf1, arr12, pf2, arr23, pf3].forEach(el => el.classList.remove('is-shown', 'is-active', 'is-lit', 'is-pulsing'));
 
-  // Step 1 (t = 0.08s): Panel 1 pops in
+  // Step 1 (t = 0.12s): Panel 1 pops in
   revealTimers.push(setTimeout(() => {
     pf1.classList.add('is-shown', 'is-active');
-  }, 80));
+  }, 120));
 
-  // Step 2 (t = 1.0s): Arrow 1->2 and Panel 2 pop in
+  // Step 2 (t = 1.15s): Arrow 1->2 and Panel 2 pop in
   revealTimers.push(setTimeout(() => {
     pf1.classList.remove('is-active');
     arr12.classList.add('is-shown');
     pulseArrow(arr12);
     pf2.classList.add('is-shown', 'is-active');
     atlasBlood.classList.add('is-pulsing');
-  }, 1000));
+  }, 1150));
 
-  // Step 3 (t = 2.0s): Arrow 2->3 and Panel 3 pop in and trace Opus 5.6's answer
+  // Step 3 (t = 2.2s): Arrow 2->3 and Panel 3 pop in and trace Opus 5.6's answer
   revealTimers.push(setTimeout(() => {
     pf2.classList.remove('is-active');
     atlasBlood.classList.remove('is-pulsing');
     arr23.classList.add('is-shown');
     pf3.classList.add('is-shown');
     pullShell.classList.remove('is-staging');
-    runPullFlow(0, false);
-    if (playing) setPlaying(true);
-  }, 2000));
+    runPullFlow('neighbor', false);
+    if (playing && !pullHoverPaused) setPlaying(true);
+  }, 2200));
 }
 
 function clearPhaseTimers() {
@@ -287,16 +345,17 @@ function setActivePanel(num) {
 function buildRoute(answer) {
   const pts = [];
   const hits = [];
-  if (answer.landed === 'rbc') {
-    const e = document.querySelector('#e-rbc');
+  if (answer.landed === 'rbc' || answer.landed === 'plat') {
+    const edgeId = answer.landed;
+    const e = document.querySelector('#e-' + edgeId);
     const len = e.getTotalLength();
-    pts.push([197, 28], [159, 28]);
+    pts.push([197, 28], [answer.landed === 'rbc' ? 159 : 235, 28]);
     for (let i = 0; i <= 10; i++) {
       const p = e.getPointAtLength((len * i) / 10);
       pts.push([p.x, p.y]);
     }
-    pts.push([112, 28]);
-    hits.push([pts.length - 1, 'rbc', 'rbc']);
+    pts.push([answer.landed === 'rbc' ? 112 : 277, 28]);
+    hits.push([pts.length - 1, answer.landed, edgeId]);
     return { pts, hits };
   }
   pts.push([197, 28]);
@@ -313,11 +372,11 @@ function buildRoute(answer) {
   return { pts, hits };
 }
 
-function runPullFlow(index, fullSweep) {
+function runPullFlow(key, fullSweep) {
   clearPhaseTimers();
-  curAnswer = index;
-  const key = ANSWER_KEYS[index];
   const ans = ANSWERS[key];
+  if (!ans) return;
+  curKey = key;
 
   pullShell.style.setProperty('--tone', ans.tone);
   pullShell.style.setProperty('--tone-tint', ans.tint);
@@ -354,6 +413,12 @@ function runPullFlow(index, fullSweep) {
 
   const startTree = () => {
     setActivePanel(3);
+    if (!ans.edges.length) {
+      ans.nodes.forEach(id => document.querySelector('#t-' + id)?.classList.add('in-path'));
+      document.querySelector('#t-' + ans.landed)?.classList.add('is-landed');
+      phaseTimers.push(setTimeout(() => setActivePanel(0), 320));
+      return;
+    }
     const { pts, hits } = buildRoute(ans);
     const dists = [0];
     for (let i = 1; i < pts.length; i++) {
@@ -419,10 +484,11 @@ function setPlaying(val) {
   playBtn.textContent = playing ? 'Pause' : 'Play';
   if (playing) {
     cycleTimer = setInterval(() => {
-      if (curAnswer === ANSWER_KEYS.length - 1) {
+      const idx = CYCLE_KEYS.indexOf(curKey);
+      if (idx === CYCLE_KEYS.length - 1) {
         playStagedReveal();
       } else {
-        runPullFlow(curAnswer + 1, false);
+        runPullFlow(CYCLE_KEYS[(idx + 1) % CYCLE_KEYS.length], false);
       }
     }, 3400);
   }
@@ -431,7 +497,7 @@ function setPlaying(val) {
 playBtn.addEventListener('click', () => {
   const wasStaging = pullShell.classList.contains('is-staging');
   revealAllPanelsNow();
-  if (wasStaging) runPullFlow(curAnswer, false);
+  if (wasStaging) runPullFlow(curKey, false);
   setPlaying(!playing);
 });
 replayBtn.addEventListener('click', () => {
@@ -443,14 +509,14 @@ document.querySelectorAll('.mode-chip[data-answer]').forEach(btn => {
   btn.addEventListener('click', () => {
     revealAllPanelsNow();
     setPlaying(false);
-    runPullFlow(ANSWER_KEYS.indexOf(btn.dataset.answer), false);
+    runPullFlow(btn.dataset.answer, false);
   });
 });
 document.querySelectorAll('.tn[data-node]').forEach(node => {
   const activate = () => {
     revealAllPanelsNow();
     setPlaying(false);
-    runPullFlow(ANSWER_KEYS.indexOf(node.dataset.node), false);
+    runPullFlow(node.dataset.node, false);
   };
   node.addEventListener('click', activate);
   node.addEventListener('keydown', e => {
@@ -462,15 +528,11 @@ pullShell.addEventListener('mouseenter', () => {
   if (!playing) return;
   pullHoverPaused = true;
   clearInterval(cycleTimer);
-  if (pullShell.classList.contains('is-staging')) {
-    revealAllPanelsNow();
-    runPullFlow(curAnswer, false);
-  }
 });
 pullShell.addEventListener('mouseleave', () => {
   if (pullHoverPaused && playing) {
     pullHoverPaused = false;
-    setPlaying(true);
+    if (!pullShell.classList.contains('is-staging')) setPlaying(true);
   }
 });
 
@@ -1102,7 +1164,20 @@ renderBoard();
 selectProbeStage('vit');
 renderWeightMatrix();
 showPair(0);
-playStagedReveal();
+if ('IntersectionObserver' in window && !reducedMotion) {
+  pullShell.classList.add('is-staging');
+  const pullObs = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting) && !hasRevealedOnce) {
+      hasRevealedOnce = true;
+      pullObs.disconnect();
+      playStagedReveal();
+    }
+  }, { threshold: 0.25 });
+  pullObs.observe(pullShell);
+} else {
+  hasRevealedOnce = true;
+  playStagedReveal();
+}
 showCase(0);
 startCaseCycle();
 renderArchetypes();
