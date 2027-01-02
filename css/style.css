@@ -151,7 +151,11 @@ h1 {
   font-size: 1.06rem; font-weight: 500; margin: 0;
   display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .9rem;
 }
-.affil { margin: .3rem 0 0; color: var(--muted); font-size: .92rem; }
+.affil {
+  margin: .38rem 0 0; color: var(--muted); font-size: .92rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .42rem;
+}
+.affil-logo { display: block; height: 20px; width: auto; flex: none; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin: 1.5rem 0 1.75rem; }
 .button {
   display: inline-flex; align-items: center; gap: .4rem;
